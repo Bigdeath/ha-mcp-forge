@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Control Home Assistant with AI | HA MCP Forge (EN)</title>
+<title>Manage Home Assistant with AI | HA MCP Forge (EN)</title>
 <meta name="description" content="Connect Home Assistant to your AI assistant. Create automations, diagnose problems and choose what each assistant can read or change.">
 <link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/README.en.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/README.en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/">
 <link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
@@ -8,13 +8,62 @@
 <body><header><a class="brand" href="README.en.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
 <a class="language" href="../index.html">Deutsch</a></header>
 <main class="layout"><nav aria-label="Documentation"><span class="group">Documentation</span><a href="README.en.html" aria-current="page">Home</a><a href="forge-user-guide-en.html">Setup &amp; usage</a><a href="remote-access-en.html">Remote access</a><a href="clients/chatgpt-en.html">ChatGPT</a><a href="clients/claude-en.html">Claude</a><a href="connections-en.html">Connections</a><a href="security-en.html">Security</a><a href="api-en.html">Interface reference</a><a href="host-extension-en.html">Optional features</a></nav><article><section class="forge-hero"><div><p class="eyebrow">HA MCP Forge · 4.5.3</p>
-<h1>Control Home Assistant with AI</h1>
-<p>Create automations, diagnose problems and shape your smart home. Use your preferred AI and stay in control of access.</p>
+<h1>Manage Home Assistant with AI</h1>
+<p>Use saved knowledge, investigate connected services and choose what each AI connection can read or change.</p>
 <div class="cta"><a class="official-badge" href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration" target="_blank" rel="noopener noreferrer"><img src="brand/marketplace_repository.svg" alt="Install HA MCP Forge in Home Assistant" width="285"></a><a href="forge-user-guide-en.html">Get started</a><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration">Use HACS</a></div>
 <p class="notice-small">Requires Home Assistant 2026.10.2 or later and administrator access</p>
 <p class="notice-small">Free · Open source · MIT license</p></div><img src="../api/forge-mascot.webp" alt=""></section>
-<section class="forge-grid" aria-label="Connections"><a href="clients/chatgpt-en.html"><strong>ChatGPT</strong><span>HTTPS · OAuth</span><small>Step-by-step setup</small></a><a href="clients/claude-en.html"><strong>Claude</strong><span>HTTPS · OAuth</span><small>Independent connection</small></a><a href="connections-en.html"><strong>Local AI</strong><span>LAN · HTTPS</span><small>Connect in your own network</small></a></section>
-<a class="network-help" href="remote-access-en.html">Which connection works with my network? →</a><h2 id="what-is-ha-mcp-forge">What is HA MCP Forge?</h2>
+<div class="note">
+<div class="title">
+<p>Note</p>
+</div>
+<p><strong>A note about the project:</strong> I started developing HA
+MCP Forge in August 2026. After several months of work and testing, I
+decided to share it publicly in a new, clean repository, keeping the
+existing version number without carrying over the old development
+history.</p>
+<p>— Bigdeath</p>
+</div>
+<h2 id="why-ha-mcp-forge">Why HA MCP Forge?</h2>
+<p>For anyone who wants to use AI to manage and improve their smart home
+over time, not just control their devices.</p>
+<table class="forge-benefits"><tbody>
+<tr><td width="50%" valign="top"><strong>🧠 Knowledge that stays</strong><br>Save decisions, resolved problems and outstanding tasks directly in Home Assistant. Other connected AI assistants can retrieve that knowledge, too.</td><td width="50%" valign="top"><strong>🛡️ Control each AI connection</strong><br>Separate credentials and access rights for each AI connection. Disable one connection or approve critical changes in Home Assistant or its app.</td></tr>
+<tr><td width="50%" valign="top"><strong>⚡ Fewer unnecessary tokens</strong><br>For instance, find all devices with less than 20% battery. Filters and grouped queries return targeted results instead of complete data lists.</td><td width="50%" valign="top"><strong>🔍 Troubleshoot beyond Home Assistant</strong><br>Investigate Node-RED flows, available Zigbee2MQTT logs, Matter Hub mappings and go2rtc still images using optional connections.</td></tr>
+<tr><td width="50%" valign="top"><strong>📊 Keep track of activity and usage</strong><br>See which AI connection triggered requests and changes. Track response times and estimated token usage.</td><td width="50%" valign="top"><strong>👁️ Selective image access</strong><br>Approve individual cameras, dashboards or views. With the optional capture service, your AI can see the actual rendered dashboard.</td></tr>
+</tbody></table>
+
+<p class="forge-instance"><strong>More than one smart home?</strong> A unique server ID adds protection against accidentally directing requests to the wrong Home Assistant installation.</p><section class="forge-grid" aria-label="Connections"><a href="clients/chatgpt-en.html"><strong>ChatGPT</strong><span>HTTPS · OAuth</span><small>Step-by-step setup</small></a><a href="clients/claude-en.html"><strong>Claude</strong><span>HTTPS · OAuth</span><small>Independent connection</small></a><a href="connections-en.html"><strong>Local AI</strong><span>LAN · HTTPS</span><small>Connect in your own network</small></a></section>
+<a class="network-help" href="remote-access-en.html">Which connection works with my network? →</a>
+
+<h2 id="how-ha-mcp-forge-compares">How HA MCP Forge compares</h2>
+<p>Home Assistant’s built-in MCP server already provides many useful AI
+features. HA MCP Forge extends those possibilities for managing your
+smart home, saving knowledge and controlling individual AI
+connections.</p>
+<table class="forge-comparison"><thead><tr><th>Feature</th><th>Built-in MCP Server</th><th>HA MCP Forge</th></tr></thead><tbody>
+<tr><th scope="row">Control devices and read states</th><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><th scope="row">Create / edit automations, scripts and scenes</th><td>Read and run</td><td align="center">✅</td></tr>
+<tr><th scope="row">Create and edit dashboards</th><td>Energy settings</td><td align="center">✅</td></tr>
+<tr><th scope="row">Camera images and dashboard captures</th><td>—</td><td><strong>Camera images; optional dashboard captures</strong></td></tr>
+<tr><th scope="row">Individual AI connections and permissions</th><td>HA users and exposed entities</td><td><strong>Independent AI credentials, permissions and pause controls</strong></td></tr>
+<tr><th scope="row">Approve critical changes</th><td>In the AI assistant, if supported</td><td><strong>Per AI connection; approval in HA or its app</strong></td></tr>
+<tr><th scope="row">Local AI knowledge store for decisions and tasks</th><td>—</td><td align="center">✅</td></tr>
+<tr><th scope="row">Requests, response times and token estimates</th><td>—</td><td align="center">✅</td></tr>
+<tr><th scope="row">Compact queries</th><td>States and statistics</td><td><strong>Filters, batch queries, aggregations</strong></td></tr>
+<tr><th scope="row">Dedicated external service connections</th><td>Depends on HA integrations</td><td><strong>Node-RED, Zigbee2MQTT, Matter Hub and go2rtc</strong></td></tr>
+<tr><th scope="row">Protection against mixing up HA instances</th><td>—</td><td><strong>Unique server ID on each request</strong></td></tr>
+</tbody></table>
+
+<p>As of 1 January 2027: Home Assistant 2026.12 and HA MCP Forge 4.5.3.
+✅ = available; — = not documented as a dedicated feature. Optional
+features require their respective setup.</p>
+<p>Sources: <a
+href="https://www.home-assistant.io/integrations/mcp_server/">Home
+Assistant MCP</a> · <a
+href="https://www.home-assistant.io/integrations/llm/">Home Assistant AI
+tools</a>.</p>
+<h2 id="what-is-ha-mcp-forge">What is HA MCP Forge?</h2>
 <p>You already have Home Assistant, but creating a new automation takes
 time, a dashboard is missing, or a device is misbehaving? Describe what
 you want in your own words to your AI assistant using HA MCP Forge.</p>
@@ -114,6 +163,24 @@ go2rtc as available.</td>
 </table>
 <p>Available features depend on your Home Assistant installation,
 available integrations and granted permissions.</p>
+<details class="forge-tool-list"><summary><strong>Show all 28 MCP tools</strong></summary>
+
+<p>The 28 tools group many functions. For example, one tool manages automations, scripts, scenes and additional integrations. Availability depends on your permissions.</p>
+
+<table><thead><tr><th>Area</th><th>Tools</th></tr></thead><tbody>
+<tr><th scope="row">Queries &amp; diagnostics</th><td><code>ha_state_get</code>, <code>ha_state_search</code>, <code>ha_read_batch</code>, <code>ha_health</code></td></tr>
+<tr><th scope="row">Devices &amp; integrations</th><td><code>ha_service</code>, <code>ha_integration</code></td></tr>
+<tr><th scope="row">Devices, entities &amp; mappings</th><td><code>ha_registry_read</code>, <code>ha_registry</code>, <code>ha_entity_migration</code>, <code>ha_helper_references</code></td></tr>
+<tr><th scope="row">Helpers &amp; setup</th><td><code>ha_helper_read</code>, <code>ha_helper</code>, <code>ha_config_flow_read</code>, <code>ha_config_flow</code></td></tr>
+<tr><th scope="row">Dashboards &amp; images</th><td><code>ha_dashboard_manage</code>, <code>ha_dashboard_patch</code>, <code>ha_image_read</code></td></tr>
+<tr><th scope="row">System, energy &amp; repairs</th><td><code>ha_system_config_read</code>, <code>ha_system_config</code>, <code>ha_repairs_read</code>, <code>ha_repairs</code></td></tr>
+<tr><th scope="row">Node-RED &amp; Zigbee2MQTT</th><td><code>ha_nodered_read</code>, <code>ha_nodered</code>, <code>ha_z2m_logs</code></td></tr>
+<tr><th scope="row">Files</th><td><code>ha_file_patch</code></td></tr>
+<tr><th scope="row">Review &amp; batch changes</th><td><code>ha_write_preflight</code>, <code>ha_write_batch</code></td></tr>
+<tr><th scope="row">Assist &amp; speech</th><td><code>ha_assist_audio</code></td></tr>
+</tbody></table>
+</details>
+
 <h2 id="installation">Installation</h2>
 <p align="center"><a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration" target="_blank" rel="noopener noreferrer"><img src="brand/marketplace_repository.svg" alt="Install HA MCP Forge in Home Assistant" width="285"></a></p>
 
