@@ -9,6 +9,8 @@ Jeder benannte KI-Zugang besitzt eigene Zugangsdaten, eine sofort wirksame Sperr
 
 ## Zugriff und Anmeldung
 
+Für Aktionen in Home Assistant verwendet HA MCP Forge einen automatisch angelegten lokalen Systembenutzer. Du musst dafür keinen separaten Benutzer anlegen. Welcher KI-Zugang einen Auftrag ausgelöst hat, siehst du in den Aktivitäten von HA MCP Forge.
+
 - Der externe Zugang ist standardmäßig gesperrt. Aktiviere ihn nur für gewünschte KI-Verbindungen und verwende eine gültige HTTPS-Adresse. Unverschlüsselte LAN-Verbindungen bleiben auf bewusst freigegebene private Netze beschränkt.
 - Die OAuth-Anmeldung verwendet einen getrennten Zugang, einmalige Autorisierungscodes, PKCE S256, rotierende Refresh-Tokens und serverseitig kontrollierte Rückrufadressen. Die Server-ID schützt zusätzlich vor versehentlich falsch adressierten Anfragen; sie ist kein Passwort.
 - Generierte Anmeldedaten, Codes und Client-Kennungen werden serverseitig auf Länge und Zeichensatz geprüft. Datenbankwerte werden als getrennte SQL-Parameter gebunden. Doppelte Parameter, ungültige URL-Kodierung und übergroße Anfragen werden abgewiesen.
@@ -24,7 +26,7 @@ Kurze Konfigurationspläne für gewöhnliches Anlegen/Ändern von Automationen, 
 | --- | --- |
 | Verbindung | OAuth-Autorisierung, getrennte lokale Schlüssel, verschlüsselte externe Verbindung, Prüfung erlaubter Rückrufadressen |
 | Zielsystem | Jede Werkzeuganfrage wird mit der exakten Instanz-ID abgeglichen; kein implizites Umschalten zwischen verbundenen HA-Instanzen |
-| Berechtigungen | Lese- und Schreibprofile pro Zugang; optional exakt ausgewählte Entitäten; getrennte Regeln für sechs kritische Aktionsgruppen |
+| Berechtigungen | Lese- und Schreibprofile pro Zugang; optional exakt ausgewählte Entitäten; getrennte Regeln für sieben kritische Aktionsgruppen |
 | Autorisierung | Sicherheitsrelevante Freigaben stammen aus der lokalen HA-Administration; eine veränderte oder abgelaufene Anfrage benötigt eine neue Entscheidung |
 | Wiederholungen | Dauerhaftes Schreibjournal, gebundene Auftragsidentität und Ergebnisprüfung; unbekannte Schreibausgänge werden nicht erneut ausgelöst |
 | Konfiguration | Zugriff nur auf vorgesehene Schnittstellen und zulässige Pfade; Schutz vor Pfadtraversierung, Symlinks und Zugriff auf Zugangsdaten |

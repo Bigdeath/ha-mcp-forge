@@ -9,6 +9,8 @@ Each named AI connection has independent credentials, a pause control and a read
 
 ## Access and authentication
 
+HA MCP Forge uses its own automatically created local system user for actions in Home Assistant. You do not need to create a separate user. HA MCP Forge activity shows which AI connection initiated the request.
+
 - External access is locked by default. Enable it deliberately and use trusted HTTPS. Unencrypted LAN access is restricted to explicitly configured private networks.
 - OAuth uses a separate sign-in, one-time authorization codes, PKCE S256, rotating refresh tokens, and controlled redirect URLs. The server ID is an additional protection against accidental calls to another instance, not a password.
 - Revoke individual connections, restrict read/write permissions or allow read-only access to selected entities. Configure image access and external services explicitly.
@@ -24,7 +26,7 @@ Compact plans for ordinary automation, script and scene creation/update are vali
 | --- | --- |
 | Connection | OAuth, separate local keys, encrypted external transport and redirect validation |
 | Instance | Every tool request is bound to the exact target server ID |
-| Permissions | Per-client read/write profiles, optional explicit entity scope, six critical-action policy groups |
+| Permissions | Per-client read/write profiles, optional explicit entity scope, seven critical-action policy groups |
 | Approval | Critical decisions originate in local HA administration; changed or expired requests require renewed review |
 | Replays | Durable write journal and request identity; uncertain outcomes are inspected before any further operation |
 | Configuration | Scoped interfaces and paths, rejection of traversal, symlinks and protected credential files |

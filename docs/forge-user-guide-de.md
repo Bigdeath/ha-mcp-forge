@@ -2,11 +2,11 @@
 
 Deutsch · [English](forge-user-guide-en.md) · [Startseite](../README.md)
 
-HA MCP Forge ist eine eigenständige Home-Assistant-Integration mit einem eigenen MCP-Server. Du installierst sie einmal und verbindest die gewünschten KI-Assistenten. HA MCP Forge verwaltet die Zugänge und die optionalen Dienste in Home Assistant.
+Installiere HA MCP Forge in Home Assistant und verbinde die gewünschten KI-Assistenten. Alle Zugänge und Berechtigungen verwaltest du dort.
 
 ## Voraussetzungen
 
-- Home Assistant OS (auch Green) oder Home Assistant Container mit einer kompatiblen HA-Version.
+- Home Assistant OS oder Home Assistant Container ab Home Assistant Core 2026.10.2. Beachte die getesteten Installationsvarianten.
 - Administratorzugang zu Home Assistant.
 - HACS oder Marketplace zur Installation und Aktualisierung der Integration.
 - Ein KI-Assistent mit kompatiblem MCP-Transport und Anmeldung.
@@ -88,14 +88,12 @@ Die Übersicht zeigt die Antwortzeit der letzten zehn Anfragen von heute und den
 
 ## 4. Optionale Verbindungen
 
-HA MCP Forge benötigt keine zusätzlichen Dienste, um die normale Home-Assistant-Verbindung zu nutzen.
-
 - **Node-RED:** Verbindung zum vorhandenen Dienst testen; falls nötig dessen Benutzername/Passwort oder API-Token eingeben. Lesen und Schreiben hängen von den vorhandenen Rechten ab.
-- **Zigbee2MQTT:** Aktuelle Meldungen über die bereits eingerichtete HA-MQTT-Verbindung lesen. Unter Einstellungen → Optionale Verbindungen das Basis-Topic anpassen (Standard: `zigbee2mqtt`), leer lassen zum Abschalten. Die letzten höchstens 500 Meldungen bleiben maximal eine Stunde im RAM, ohne Recorder-Aufzeichnung. Ältere oder nicht über MQTT veröffentlichte Debugmeldungen über erreichbare HAOS-App-Logs oder ein schreibgeschütztes Logverzeichnis lesen. [Weitere Hinweise zu externen Protokollen](host-extension.md).
-- **Node-RED-Protokolle:** Bei einer verifiziert zugeordneten HAOS-App sind deren aktuelle Logs lesbar. Bei einem externen Node-RED kann optional eine dafür vorgesehene Textlogdatei schreibgeschützt als `/config/nodered/log/node-red.log` in HA eingebunden werden. Kein Zugriff auf den Docker-Socket. Ohne lokale Freigabe werden nur Zeit-/Level-Metadaten ausgegeben. Wenn UTC-Zeitstempel fehlen, ist keine exakte Zeitfilterung möglich.
+- **Zigbee2MQTT:** Aktuelle Meldungen über die vorhandene MQTT-Verbindung lesen. Unter **Einstellungen → Optionale Verbindungen** kannst du das Basis-Topic anpassen (Standard: `zigbee2mqtt`). Die letzten höchstens 500 Meldungen bleiben maximal eine Stunde im Speicher. Für ältere Meldungen nutze eine der [unterstützten Protokollquellen](host-extension.md#protokolle-zur-fehlersuche).
+- **Node-RED-Protokolle:** Fehler und Meldungen aus einer erreichbaren App oder einer ausdrücklich bereitgestellten Protokolldatei prüfen. [Protokollzugriff einrichten](host-extension.md#node-red).
 **Weitere Diagnosen:** MQTT-Geräte, Bluetooth-Scanner, Home Assistant Link und Assist-Ausführungen lassen sich gezielt prüfen. Es werden weder MQTT-Nachrichteninhalte noch Sprachtranskripte oder Kontodaten ausgegeben. Details findest du in der [Schnittstellenreferenz](api.md).
 
-- **Node-RED-Paketupdates:** Unter Optionale Verbindungen öffentliche installierte npm-Pakete auswählen. Die Versionsprüfung erfolgt asynchron in begrenzten Abständen, standardmäßig alle sechs Stunden. Updates erscheinen in der normalen HA-Updateübersicht; Installation erfolgt bewusst über Node-RED oder einen freigegebenen HA MCP Forge-Paketplan, nicht automatisch. Das HA-WebSocket-Paket kann über `context_status` seinen vorhandenen Kontextspeicher melden und über `context_persistent` nach exakter Vorschau und Bestätigung in einen bereits konfigurierten dauerhaften Speicher wechseln. HA MCP Forge ändert nicht automatisch die Node-RED-settings.js.
+- **Node-RED-Paketupdates:** Wähle unter Optionale Verbindungen die installierten Pakete aus, für die du Updates sehen möchtest. Verfügbare Updates erscheinen in der normalen Home-Assistant-Updateübersicht. Installiere sie bewusst, nicht automatisch.
 - **Matter Hub:** Verbindung mit passenden Zugangsdaten einrichten. HA MCP Forge liest Brücken, Kompatibilitätswarnungen, Diagnosen, Zuordnungen und Logs und schlägt mögliche Korrekturen vor. Es verändert die Brücke nicht selbst.
 - **go2rtc:** Interne Adresse und bei Bedarf passende Anmeldung hinterlegen. Die registrierten Stream-Namen auswählen, deren JPEG-Standbilder der KI zugänglich sein sollen.
 

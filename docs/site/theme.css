@@ -78,3 +78,66 @@ footer { text-align: center; font-size: .85rem; color: var(--muted); margin: 1re
 article .note,article .important { margin: 1.3rem 0; padding: 1rem 1.2rem; background: var(--soft); border-left: .3rem solid var(--accent); border-radius: .45rem; }
 article .note .title p,article .important .title p { font-weight: 720; color: var(--accent); margin: 0 0 .4rem; }
 article .note p:last-child,article .important p:last-child { margin-bottom: 0; }
+
+article { overflow-wrap: anywhere; }
+.forge-hero h1 { hyphens: auto; }
+.cta a { max-width: 100%; }
+@media (max-width: 960px) {
+  .forge-hero { grid-template-columns: 1fr; }
+  .forge-hero img { max-height: 135px; }
+  .forge-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0,1fr); }
+  nav { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  nav a { padding-block: .7rem; }
+  .forge-hero { padding: 1rem; }
+  .forge-hero h1 { font-size: clamp(1.55rem,7.5vw,2.4rem); }
+}
+
+/* Keep the official My Home Assistant badge visually unmodified. */
+.cta a.official-badge { flex: 0 1 285px; display: inline-flex; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.forge-hero .cta img { width: 100%; max-width: 285px; height: auto; max-height: none; filter: none; }
+
+/* Product benefits: clear, scannable two-column tiles, using the README copy. */
+article h2#warum-ha-mcp-forge, article h2#why-ha-mcp-forge {
+  font-size:clamp(1.65rem,3vw,2.1rem); border:0; margin:1.75rem 0 .45rem; padding:0;
+}
+article table.forge-benefits { display:block; border:0; overflow:visible; margin:1.1rem 0; }
+.forge-benefits tbody { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+.forge-benefits tr { display:contents; }
+.forge-benefits td {
+  display:block; width:auto; min-width:0; padding:1.05rem 1.15rem 1.12rem;
+  background:var(--bg); border:1px solid var(--line); border-radius:.85rem; line-height:1.5;
+}
+.forge-benefits td strong { display:block; margin-bottom:.35rem; font-size:1.06rem; color:var(--accent); line-height:1.3; }
+.forge-benefits td br {display:none;}
+.forge-instance { background:var(--soft); border:1px solid var(--line); border-left:.25rem solid var(--accent);
+  padding:.85rem 1rem; border-radius:.6rem; margin:.9rem 0 1.6rem; line-height:1.5; }
+@media(max-width:600px){.forge-benefits tbody{grid-template-columns:1fr}}
+/* Keep the benefits visible without a tall introductory panel. */
+@media(min-width:961px){
+  .forge-hero{padding:1.55rem 1.8rem;gap:1.2rem}
+  .forge-hero h1{font-size:clamp(2rem,3.8vw,2.85rem);margin:.35rem 0 .65rem}
+  .forge-hero p{margin:.65rem 0}
+  .forge-hero .cta{margin-top:1rem}
+  .forge-hero .cta a:not(.official-badge){padding:.48rem .7rem;font-size:.9rem}
+  .forge-hero .notice-small{margin:.45rem 0 0}
+}
+
+/* Comparison chart: highlight Forge without hiding competitors' capabilities. */
+.forge-comparison th, .forge-comparison td {font-size:.88rem;min-width:7.6rem;line-height:1.4;padding:.72rem .6rem;}
+.forge-comparison tbody th {font-weight:620;background:transparent;min-width:10.3rem}
+.forge-comparison thead th {font-weight:720;vertical-align:middle}
+.forge-comparison th:last-child, .forge-comparison td:last-child {background:var(--soft);font-weight:650;}
+.forge-comparison tbody tr:nth-child(even) td:not(:last-child), .forge-comparison tbody tr:nth-child(even) th {background:var(--bg)}
+.forge-tool-list table {margin:.75rem 0 0}
+.forge-tool-list th[scope="row"] {background:transparent;font-weight:650}
+.forge-tool-list code {white-space:normal;overflow-wrap:anywhere}
+/* Compare only with the built-in server: three comfortably sized columns. */
+.forge-comparison th, .forge-comparison td {font-size:.94rem; padding:.75rem .8rem;}
+.forge-comparison tbody th {min-width:9.5rem;}
+.forge-comparison th:not(:first-child), .forge-comparison td {min-width:8rem;}
+.forge-comparison th:nth-child(1) {width:38%;}
+.forge-comparison th:nth-child(2) {width:29%;}
+.forge-comparison th:nth-child(3) {width:33%;}

@@ -1,6 +1,6 @@
 # HA MCP Forge – Kompatibilität und Tests
 
-[Startseite](../README.md) · [English](README.en.md#compatibility)
+[Startseite](../README.md) · [English](site/compatibility-en.md)
 
 | Umgebung | Stand |
 | --- | --- |

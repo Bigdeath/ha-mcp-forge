@@ -34,19 +34,19 @@ A compatible client discovers the required OAuth endpoints from the MCP resource
 | `/api/ha_mcp_forge/oauth/authorize` | Browser sign-in for a valid authorization request, not a standalone home page |
 | `/api/ha_mcp_forge/oauth/token` | Client token exchange and refresh |
 
-Use the advertised server metadata. Add only exact redirect URIs supplied by additional compatible clients under HA MCP Forge → Settings.
+Use the advertised server metadata. Add only exact redirect URIs supplied by additional compatible clients under **HA MCP Forge → Clients → Advanced OAuth settings**.
 
 ## Provider-specific source IP protection
 
 The [official ChatGPT connector ranges](https://developers.openai.com/api/docs/guides/ip-addresses) are refreshed automatically. Claude uses its [published connector ranges](https://platform.claude.com/docs/en/api/ip-addresses). The validated callback identifies the provider profile. Registration, token exchange, refresh and MCP calls must come from that profile's source networks. Browser sign-in remains accessible independently. OAuth is always required.
 
-Other AI clients are initially bound to their registration IP. Under **Settings → Authorized clients**, administrators can allow exact addresses and CIDR ranges for each client. The local and private LAN connections remain separate. Update the client's networks or register again if its IP changes.
+Other AI clients are initially bound to their registration IP. Under **Clients**, administrators can allow exact addresses and CIDR ranges for each client. The local and private LAN connections remain separate. Update the client's networks or register again if its IP changes.
 
 Configure only genuinely trusted reverse proxies in Home Assistant and ensure the original source address is forwarded correctly. Do not retain firewall rules that block other allowed providers. If the OpenAI feed fails, the last valid list is retained for up to seven days. Without a valid list, ChatGPT is blocked. Claude and local access are unaffected.
 
 ## Multiple Home Assistant instances: server identity protection
 
-A server ID is a unique technical identifier for a HA MCP Forge instance, not a password or DNS hostname. Every MCP tool call must include that exact value in `target_server`; missing or mismatched IDs are rejected. This helps prevent accidental changes to the wrong server.
+You can choose the server ID during setup or change it in the connection settings. Changing it locks external access and revokes existing OAuth sessions and local keys; reconnect your clients afterward. A server ID identifies a HA MCP Forge instance, not a password or DNS hostname. Every MCP tool call must include that exact value in `target_server`; missing or mismatched IDs are rejected. This helps prevent accidental changes to the wrong server.
 
 Name each AI connection clearly and include the correct ID in the project instructions:
 

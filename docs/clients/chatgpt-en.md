@@ -22,7 +22,7 @@ Open [ChatGPT Plugins](https://chatgpt.com/plugins), click the plus button, and 
 | Advanced OAuth settings → Client registration → Registration method | **Dynamic Client Registration (DCR)** |
 | Client ID and client secret | Leave empty if DCR shows these optional fields |
 
-After choosing **OAuth**, expand **Advanced OAuth settings**. The **Client registration** section opens. Check the **Registration method**: it must be **Dynamic Client Registration (DCR)**. Leave the detected OAuth endpoints unchanged. DCR allows ChatGPT to register its own client ID automatically. Do not select CIMD, manually registered client credentials or an API key for this connection. HA MCP Forge supports DCR and PKCE for this flow. OpenAI Secure MCP Tunnel is a separate connection option and has not yet been verified with HA MCP Forge.
+After choosing **OAuth**, expand **Advanced OAuth settings**. The **Client registration** section opens. Check the **Registration method**: it must be **Dynamic Client Registration (DCR)**. Leave the detected OAuth endpoints unchanged. DCR allows ChatGPT to register its own client ID automatically. Do not select CIMD, manually registered client credentials or an API key for this connection. OpenAI Secure MCP Tunnel is a separate connection option and has not yet been verified with HA MCP Forge.
 
 Read and accept the connection warning if you trust your server, then select **Create as plugin**. When the sign-in page opens, use the **OAuth login password**, not your Home Assistant password. Review the client you are authorizing.
 

@@ -11,21 +11,53 @@
   <a href="https://github.com/Bigdeath/ha-mcp-forge/blob/main/LICENSE"><img src="docs/brand/badge-license.svg" alt="MIT license"></a>
 </p>
 
-<p align="center"><strong>Dein Smart Home. Deine Ideen. Deine KI.</strong><br>
-Beschreibe, was du erreichen möchtest. Dein KI-Assistent hilft dir, Automationen und Dashboards zu erstellen, Geräte zu verwalten und Fehler zu finden.</p>
+<p align="center"><strong>Dein Smart Home. Deine KI. Deine Kontrolle.</strong><br>
+Verwalte mehrere KI-Zugänge, nutze gespeichertes Wissen, finde Fehler auch in verbundenen Diensten und bestimme, welche Änderungen deine KI durchführen darf.</p>
 
 <p align="center"><a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration" target="_blank" rel="noopener noreferrer"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="HA MCP Forge in Home Assistant öffnen und installieren" width="285"></a></p>
 
 <p align="center"><a href="docs/forge-user-guide-de.md"><strong>Schritt-für-Schritt-Anleitung</strong></a> · <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration" target="_blank" rel="noopener noreferrer">Noch HACS?</a></p>
 
-<p align="center"><a href="#installation">Installation</a> · <a href="#was-kann-ha-mcp-forge">Funktionen</a> · <a href="#ki-verbinden">KI verbinden</a> · <a href="docs/remote-access-de.md">Fernzugriff</a> · <a href="docs/README.en.md">English</a></p>
-
----
+<p align="center"><a href="#warum-ha-mcp-forge">Vorteile</a> · <a href="#ha-mcp-forge-im-vergleich">Vergleich</a> · <a href="#installation">Installation</a> · <a href="#was-kann-ha-mcp-forge">Funktionen</a> · <a href="#ki-verbinden">KI verbinden</a> · <a href="docs/remote-access-de.md">Fernzugriff</a> · <a href="docs/README.en.md">English</a></p>
 
 > [!NOTE]
 > **Ein paar Worte zum Projekt:** Im August 2026 habe ich mit der Entwicklung von HA MCP Forge begonnen. Nach mehreren Monaten Arbeit und Tests habe ich mich entschieden, das Projekt öffentlich zu machen – in einem neuen, aufgeräumten Repository ohne die alten Entwicklungsschritte, aber mit der bisherigen Versionsnummer.
 >
 > — Bigdeath
+
+## Warum HA MCP Forge?
+
+Für alle, die ihr Smart Home mit KI nicht nur bedienen, sondern dauerhaft verwalten und weiterentwickeln möchten.
+
+<table class="forge-benefits"><tbody>
+<tr><td width="50%" valign="top"><strong>🧠 Wissen, das bleibt</strong><br>Speichere Entscheidungen, gelöste Probleme und offene Aufgaben direkt in Home Assistant. Das Wissen bleibt auch für andere verbundene KI-Assistenten abrufbar.</td><td width="50%" valign="top"><strong>🛡️ Jede KI einzeln im Griff</strong><br>Eigene Anmeldedaten und Rechte je KI-Zugang. Sperre einzelne Verbindungen jederzeit oder bestätige kritische Änderungen direkt in Home Assistant bzw. der App.</td></tr>
+<tr><td width="50%" valign="top"><strong>⚡ Weniger unnötige Tokens</strong><br>Finde beispielsweise alle Geräte mit weniger als 20 % Batterie. Filter und gebündelte Abfragen liefern gezielte Ergebnisse statt kompletter Datenlisten.</td><td width="50%" valign="top"><strong>🔍 Fehlersuche über Home Assistant hinaus</strong><br>Untersuche auch Node-RED-Flows, verfügbare Zigbee2MQTT-Protokolle, Matter-Hub-Zuordnungen und go2rtc-Standbilder über optionale Verbindungen.</td></tr>
+<tr><td width="50%" valign="top"><strong>📊 Aktivitäten und Nutzung im Blick</strong><br>Sieh, welcher KI-Zugang welche Anfragen und Änderungen ausgelöst hat. Verfolge Antwortzeiten und den geschätzten Tokenbedarf.</td><td width="50%" valign="top"><strong>👁️ Gezielte Bildfreigaben</strong><br>Gib einzelne Kameras, Dashboards oder Ansichten frei. Mit der optionalen Aufnahmefunktion sieht deine KI das tatsächlich angezeigte Dashboard.</td></tr>
+</tbody></table>
+
+<p class="forge-instance"><strong>Mehrere Smart Homes?</strong> Eine eindeutige Server-ID schützt zusätzlich vor versehentlich falsch adressierten Anfragen an deine Home-Assistant-Installationen.</p>
+
+## HA MCP Forge im Vergleich
+
+Der eingebaute MCP-Server von Home Assistant ermöglicht bereits viele nützliche KI-Funktionen. HA MCP Forge ergänzt diese Möglichkeiten, wenn du dein Smart Home mit KI umfassend verwalten, Wissen speichern und KI-Zugänge individuell kontrollieren möchtest.
+
+<table class="forge-comparison"><thead><tr><th>Funktion</th><th>Eingebauter MCP-Server</th><th>HA MCP Forge</th></tr></thead><tbody>
+<tr><th scope="row">Geräte steuern und Zustände lesen</th><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><th scope="row">Automationen, Skripte und Szenen erstellen / ändern</th><td>Lesen und ausführen</td><td align="center">✅</td></tr>
+<tr><th scope="row">Dashboards erstellen und bearbeiten</th><td>Energie-Einstellungen</td><td align="center">✅</td></tr>
+<tr><th scope="row">Kamerabilder und Dashboard-Aufnahmen</th><td>—</td><td><strong>Kamerabilder; optionale Dashboard-Aufnahmen</strong></td></tr>
+<tr><th scope="row">Individuelle KI-Zugänge und Rechte</th><td>HA-Benutzer und Freigaben</td><td><strong>Eigene KI-Zugänge, Rechte und Sperren</strong></td></tr>
+<tr><th scope="row">Kritische Änderungen bestätigen</th><td>Im KI-Assistenten, falls unterstützt</td><td><strong>Je KI-Zugang; Freigabe in HA oder App</strong></td></tr>
+<tr><th scope="row">Lokaler KI-Wissensspeicher für Entscheidungen und Aufgaben</th><td>—</td><td align="center">✅</td></tr>
+<tr><th scope="row">Anfragen, Antwortzeiten und Token-Schätzung</th><td>—</td><td align="center">✅</td></tr>
+<tr><th scope="row">Kompakte Abfragen</th><td>Zustände und Statistiken</td><td><strong>Filter, Sammelabfragen, Aggregationen</strong></td></tr>
+<tr><th scope="row">Gezielte Anbindung externer Dienste</th><td>Abhängig von HA-Integrationen</td><td><strong>Node-RED, Zigbee2MQTT, Matter Hub und go2rtc</strong></td></tr>
+<tr><th scope="row">Schutz vor Verwechslung mehrerer HA-Systeme</th><td>—</td><td><strong>Eindeutige Server-ID je Anfrage</strong></td></tr>
+</tbody></table>
+
+Stand: 01.01.2027, Home Assistant 2026.12 und HA MCP Forge 4.5.3. ✅ = verfügbar; — = nicht als eigenständige Funktion dokumentiert. Optionale Funktionen erfordern die jeweilige Einrichtung.
+
+Quellen: [Home Assistant MCP](https://www.home-assistant.io/integrations/mcp_server/) · [Home Assistant KI-Werkzeuge](https://www.home-assistant.io/integrations/llm/).
 
 ## Was ist HA MCP Forge?
 
@@ -63,6 +95,24 @@ Darüber hinaus stehen viele weitere Funktionen zur Verfügung:
 
 Der genaue Funktionsumfang hängt von deiner Home-Assistant-Installation, den vorhandenen Integrationen und deinen Berechtigungen ab.
 
+<details class="forge-tool-list"><summary><strong>Alle 28 MCP-Werkzeuge anzeigen</strong></summary>
+
+<p>Die 28 Werkzeuge bündeln viele Funktionen. Beispielsweise verwaltet ein Werkzeug Automationen, Skripte, Szenen und weitere Integrationen. Die tatsächlich verfügbaren Funktionen hängen von deinen Berechtigungen ab.</p>
+
+<table><thead><tr><th>Bereich</th><th>Werkzeuge</th></tr></thead><tbody>
+<tr><th scope="row">Abfragen &amp; Diagnose</th><td><code>ha_state_get</code>, <code>ha_state_search</code>, <code>ha_read_batch</code>, <code>ha_health</code></td></tr>
+<tr><th scope="row">Geräte &amp; Integrationen</th><td><code>ha_service</code>, <code>ha_integration</code></td></tr>
+<tr><th scope="row">Geräte, Entitäten &amp; Zuordnungen</th><td><code>ha_registry_read</code>, <code>ha_registry</code>, <code>ha_entity_migration</code>, <code>ha_helper_references</code></td></tr>
+<tr><th scope="row">Helfer &amp; Einrichtung</th><td><code>ha_helper_read</code>, <code>ha_helper</code>, <code>ha_config_flow_read</code>, <code>ha_config_flow</code></td></tr>
+<tr><th scope="row">Dashboards &amp; Bilder</th><td><code>ha_dashboard_manage</code>, <code>ha_dashboard_patch</code>, <code>ha_image_read</code></td></tr>
+<tr><th scope="row">System, Energie &amp; Reparaturen</th><td><code>ha_system_config_read</code>, <code>ha_system_config</code>, <code>ha_repairs_read</code>, <code>ha_repairs</code></td></tr>
+<tr><th scope="row">Node-RED &amp; Zigbee2MQTT</th><td><code>ha_nodered_read</code>, <code>ha_nodered</code>, <code>ha_z2m_logs</code></td></tr>
+<tr><th scope="row">Dateien</th><td><code>ha_file_patch</code></td></tr>
+<tr><th scope="row">Änderungen prüfen &amp; bündeln</th><td><code>ha_write_preflight</code>, <code>ha_write_batch</code></td></tr>
+<tr><th scope="row">Assist &amp; Sprache</th><td><code>ha_assist_audio</code></td></tr>
+</tbody></table>
+</details>
+
 ## Installation
 
 <p align="center"><a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration" target="_blank" rel="noopener noreferrer"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="HA MCP Forge in Home Assistant installieren" width="285"></a></p>
@@ -86,7 +136,7 @@ Der genaue Funktionsumfang hängt von deiner Home-Assistant-Installation, den vo
 | **Claude** | [Mit Claude verbinden](docs/clients/claude.md) |
 | **Lokale oder andere KI** | [Passende Verbindung auswählen](docs/connections-de.md) |
 
-**Nutzt du eine KI im Internet?** Sie muss deinen HA-MCP-HA MCP Forge-Zugang über HTTPS erreichen können. Wähle die für dich passende [Fernzugriffsanleitung](docs/remote-access-de.md), beispielsweise für einen eigenen Domainnamen, Reverse-Proxy oder Home Assistant Link. Bei einer rein lokalen KI ist keine öffentliche Internetadresse nötig. **Home Assistant muss nicht komplett ins Internet:** Du kannst [nur HA MCP Forge über eine eigene HTTPS-Adresse freigeben](docs/remote-access-de.md#nur-ha-mcp-forge-freigeben).
+**Nutzt du eine KI im Internet?** Sie muss deinen HA MCP Forge-Zugang über HTTPS erreichen können. Wähle die für dich passende [Fernzugriffsanleitung](docs/remote-access-de.md), beispielsweise für einen eigenen Domainnamen, Reverse-Proxy oder Home Assistant Link. Bei einer rein lokalen KI ist keine öffentliche Internetadresse nötig. **Home Assistant muss nicht komplett ins Internet:** Du kannst [nur HA MCP Forge über eine eigene HTTPS-Adresse freigeben](docs/remote-access-de.md#nur-ha-mcp-forge-freigeben).
 
 <p align="center"><img src="docs/brand/forge-oauth.png" alt="Anmeldung eines KI-Assistenten in HA MCP Forge" width="680"></p>
 
@@ -134,7 +184,7 @@ Ja, mit einem kompatiblen lokalen KI-Assistenten. HA MCP Forge läuft in deinem 
 
 <details><summary><strong>Kann ich HA MCP Forge auf Home Assistant Green verwenden?</strong></summary>
 
-Die Integration ist für Home Assistant OS und Home Assistant Container ausgelegt. Welche Zusatzfunktionen verfügbar sind, hängt von der jeweiligen Hardware und Installation ab. [Getestete Versionen und Installationsvarianten](docs/platform-acceptance.md).
+Die Integration ist für Home Assistant OS und Home Assistant Container ausgelegt. Home Assistant Green wurde noch nicht separat auf echter Hardware geprüft. [Getestete Versionen und Installationsvarianten](docs/platform-acceptance.md).
 </details>
 
 <details><summary><strong>Ist HA MCP Forge kostenlos?</strong></summary>

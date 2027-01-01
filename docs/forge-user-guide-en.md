@@ -2,11 +2,11 @@
 
 English · [Deutsch](forge-user-guide-de.md) · [Home](README.en.md)
 
-HA MCP Forge is an independent Home Assistant integration with its own MCP server. Install it once, connect the AI assistants you choose, and manage access and optional services inside Home Assistant.
+Install HA MCP Forge in Home Assistant and connect the AI assistants you choose. Manage all connections and permissions there.
 
 ## Requirements
 
-- Home Assistant OS (including Green) or Home Assistant Container with a compatible HA version.
+- Home Assistant OS or Home Assistant Container running Home Assistant Core 2026.10.2 or later. See the tested installation types.
 - Administrator access to Home Assistant.
 - HACS or Marketplace for installation and updates.
 - An AI assistant with compatible MCP transport and authentication.
@@ -24,9 +24,7 @@ HA MCP Forge is an independent Home Assistant integration with its own MCP serve
 
 ## 2. Connect an AI assistant
 
-Open **Setup → AI connections** and create a separate access for each assistant. New connections start read-only. Choose the transport and provider and reveal only its own credential.
-
-Under **Setup → AI connections**, reveal and copy the credential only for the specific connection you are configuring. OAuth credentials and LAN keys are separate from your Home Assistant password.
+Open **HA MCP Forge → Setup → AI connections** and create a separate connection for each assistant. Choose the connection type and provider. Copy the displayed MCP address and the individual sign-in password or key. New connections start read-only. Enable write access if needed. These credentials are separate from your Home Assistant password.
 
 
 Choose the [AI assistant guide](clients/index-en.md) and, if needed, a [remote access method](remote-access-en.md).
@@ -54,7 +52,11 @@ If the connection works, do not set it up again after every update. Refresh the 
 | Approvals | Review exact requests and decide in Home Assistant repair dialogs or optional direct Companion app actions. |
 | Knowledge | Search, edit and archive technical notes, decisions and tasks locally. |
 | Setup | Connection address, sign-in details and instructions. |
-| Settings | Lock external access, revoke clients, rotate keys, configure permissions and optional connections. |
+| Clients | Review registered connections, sign-ins and their permissions. |
+| Image permissions | Approve cameras, images and dashboard captures. |
+| Notifications | Configure which devices and services receive notices and approval requests. |
+| Settings | Manage external access, permissions, display and optional connections. |
+| Uninstall | Choose which data to keep when removing the integration. |
 
 Token estimates are based on MCP data volume, not a provider quota or billing statement. Actual usage depends on the AI model and provider.
 
@@ -72,7 +74,7 @@ Ordinary reads, device control and routine configuration should not require cons
 
 Approvals are bound to an exact request. Changed targets or content need fresh review. All seven critical groups require confirmation by default on new installations; existing settings are preserved during upgrades.
 
-Under **Setup → AI connections**, manage access permissions. Under **Clients**, select read-only or read and write and confirm the change. Save the display name and optional exact-entity restrictions separately. Revoked clients must sign in again. Rotating the OAuth password revokes previous OAuth grants. External access can be locked without disabling local administration or Home Assistant.
+Under **Setup → AI connections**, manage access permissions. Under **Clients**, select read-only or read and write and confirm the change. Save the display name and optional exact-entity restrictions separately. Revoked clients must sign in again. Changing an individual sign-in password revokes only the affected connection. Global OAuth controls apply to all OAuth connections. External access can be locked without disabling local administration or Home Assistant.
 
 **Restart after an update:** this separate setting allows only a proven required HA restart after an authorized update of an existing integration. It does not authorize new installations or host restarts.
 
@@ -86,14 +88,12 @@ The overview shows the response time of today’s last ten requests and the curr
 
 ## 4. Optional connections
 
-No optional services are needed for the regular Home Assistant connection.
-
 - **Node-RED:** Test the existing service and provide its username/password or API token if required. Read and write capability depends on its configured permissions.
-- **Zigbee2MQTT:** Read recent messages through the existing HA MQTT connection. In Settings → Optional connections, adjust the MQTT base topic (default: `zigbee2mqtt`) or leave it empty to disable live logging. At most 500 entries remain in memory for up to one hour, without Recorder writes. Use available HAOS app logs or a read-only log directory for older or debug messages not published on MQTT. [More about external logs](host-extension-en.md).
-- **Node-RED logs:** Recent logs are available for a verified matching HAOS app. An external Node-RED can optionally mount an intended text log read-only into HA at `/config/nodered/log/node-red.log`. No Docker socket access. Without local log-text permission only timestamp/level metadata is returned; precise time filtering requires actual UTC timestamps.
+- **Zigbee2MQTT:** Read recent messages through the existing MQTT connection. Under **Settings → Optional connections**, adjust the base topic (normally `zigbee2mqtt`). Up to 500 messages remain in memory for up to one hour. For older messages, use one of the [supported log sources](host-extension-en.md#troubleshooting-with-logs).
+- **Node-RED logs:** Inspect errors and messages from a reachable app or an explicitly provided log file. [Set up log access](host-extension-en.md#node-red).
 **Additional diagnostics:** inspect MQTT device metadata, Bluetooth scanners, Home Assistant Link and Assist runs. MQTT payloads, voice transcripts and account data are excluded. See the [interface reference](api-en.md).
 
-- **Node-RED package updates:** Select installed public npm packages under Optional connections. Bounded asynchronous version checks run every six hours by default. Updates appear in the normal HA updates list; install consciously using the palette manager or a confirmed HA MCP Forge package plan, never automatically. For the HA WebSocket package, `context_status` reads the existing context store and `context_persistent` can switch to an already configured persistent store after exact revision and confirmation. HA MCP Forge does not edit Node-RED settings.js automatically.
+- **Node-RED package updates:** Under Optional connections, select installed packages for which you want update notices. Available updates appear in Home Assistant's normal update list. Install updates consciously, not automatically.
 - **Matter Hub:** Configure a reachable service with suitable credentials. HA MCP Forge reads bridges, compatibility warnings, diagnostics, mappings and logs and proposes corrections. It does not directly change the bridge.
 - **go2rtc:** Configure the internal address and authentication if needed. Approve the registered stream names the AI may retrieve JPEG stills from.
 
@@ -111,7 +111,7 @@ The assistant can request desktop, tablet, mobile or a custom resolution between
 
 Update a HACS or Marketplace managed component through the same installation manager. Home Assistant tells you when a restart is necessary. Wait for any active backup to finish first. Open HA MCP Forge again after the restart. Only if the old version is still displayed, reload without the browser cache.
 
-To uninstall, select whether HA MCP Forge-owned data should be retained under **Settings → Removal**, then remove the integration in Home Assistant. MCP credentials are revoked. Other Home Assistant configuration is unaffected. Remove the component files through your installation manager afterwards.
+To uninstall, select whether HA MCP Forge-owned data should be retained under **Uninstall**, then remove the integration in Home Assistant. MCP credentials are revoked. Other Home Assistant configuration is unaffected. Remove the component files through your installation manager afterwards.
 
 ## Troubleshooting
 
