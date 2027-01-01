@@ -1,0 +1,21 @@
+# Optional host logs only. No HA access token or Docker daemon socket.
+# Build the image first from the release source, or use an explicitly verified
+# image in the local registry. Do not expose this port to the public Internet.
+services:
+  forge-host-extension:
+    image: ${FORGE_HOST_IMAGE:-forge-host-extension:local}
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    user: "${FORGE_LOG_UID:-65534}:${FORGE_LOG_GID:-65534}"
+    environment:
+      FORGE_HOST_EXTENSION_KEY: "${FORGE_HOST_EXTENSION_KEY:?Generate a 64-character hexadecimal key}"
+    ports:
+      - "${FORGE_HOST_BIND:?Specify a private host IP}:8486:8486"
+    volumes:
+      - type: bind
+        source: "${Z2M_LOG_HOST_PATH:?Set the exact Zigbee2MQTT log directory}"
+        target: /z2m-logs
+        read_only: true

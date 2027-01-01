@@ -1,0 +1,22 @@
+name: HA MCP Forge Dashboard Renderer
+version: "0.1.14"
+slug: ha_mcp_forge_dashboard_renderer
+description: Automatische Aufnahmen freigegebener Dashboards für HA MCP Forge.
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+stage: stable
+homeassistant_api: false
+hassio_api: false
+auth_api: false
+host_network: false
+docker_api: false
+ingress: false
+map:
+  - type: share
+    read_only: false
+options: {}
+schema: {}

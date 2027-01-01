@@ -1,0 +1,16 @@
+**
+!host-extension/
+!host-extension/Dockerfile.renderer
+!host-extension/requirements.txt
+!host-extension/requirements-renderer.txt
+!host-extension/host_extension.py
+!host-extension/dashboard_renderer.py
+!host-extension/renderer_loopback.py
+!host-extension/renderer_safety.py
+!api/
+!api/z2m_logs.py
+!api/response_paging.py
+!api/settings.py
+!haos/
+!haos/ha_mcp_forge_dashboard_renderer/
+!haos/ha_mcp_forge_dashboard_renderer/start.py

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+*.zip
+*.sha256
+*.sig
+.env
+/.forge-renderer-scan.*

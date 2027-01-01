@@ -1,0 +1,27 @@
+# Same locally built renderer as the HAOS app. No published port or manual key.
+# The optional build downloads Google Chrome under its own license.
+services:
+  ha-mcp-forge-dashboard-renderer:
+    container_name: ${FORGE_RENDERER_CONTAINER_NAME:-ha-mcp-forge-dashboard-renderer}
+    image: ${FORGE_RENDERER_IMAGE:-ha-mcp-forge-dashboard-renderer:local}
+    build:
+      context: ..
+      dockerfile: host-extension/Dockerfile.renderer
+    pull_policy: build
+    restart: unless-stopped
+    network_mode: "none"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./renderer-seccomp.json
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE]
+    shm_size: 256m
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+    volumes:
+      - type: bind
+        source: "${FORGE_HA_CONFIG_ROOT:?Exact Home Assistant configuration directory}/.storage/ha_mcp_forge_renderer"
+        target: /share/ha_mcp_forge_renderer
+        bind:
+          create_host_path: false

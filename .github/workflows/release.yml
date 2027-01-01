@@ -1,0 +1,233 @@
+name: Validate and build release
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release tag and main ancestry
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          test "v$(cat VERSION)" = "${GITHUB_REF_NAME}"
+          test "$(awk '/^## \[/{print; exit}' CHANGELOG.md)" = "## [$(cat VERSION)]"
+      - name: Check release source for accidentally committed credentials
+        run: |
+          python3 scripts/security-source-scan.py
+          python3 tests/native/test_security_release_gates.py
+      - name: Check committed history for credentials
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: python3 scripts/security-source-scan.py --history
+      - name: Validate native integration source and documentation
+        run: python3 scripts/validate-native-release.py
+      - name: Verify installable HAOS app repository against generated build context
+        run: python3 scripts/build-haos-renderer.py --verify-repository
+      - name: Build bilingual documentation preview
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc apparmor
+          apparmor_parser -Q -K haos/ha_mcp_forge_dashboard_renderer/apparmor.txt
+          python3 scripts/build-docs-site.py /tmp/forge-docs-preview
+
+
+  validate_native:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    # Python 3.14.2 has a published x64 build for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.2'
+      - name: Install FFmpeg for HA Assist audio tests
+        run: bash scripts/ci-install-ffmpeg.sh
+      - name: Install tested HA Core with its own package constraints
+        run: |
+          python -m pip install homeassistant==2026.12.3
+          CONSTRAINTS="$(python -c 'import importlib.util,pathlib;print(pathlib.Path(importlib.util.find_spec("homeassistant").origin).parent/"package_constraints.txt")')"
+          python -m pip install -c "$CONSTRAINTS" -r tests/native/requirements.txt
+          python -m pip check
+      - name: Prepare optional real browser renderer fixture
+        run: |
+          CONSTRAINTS="$(python -c 'import importlib.util,pathlib;print(pathlib.Path(importlib.util.find_spec("homeassistant").origin).parent/"package_constraints.txt")')"
+          python -m pip install -c "$CONSTRAINTS" -r tests/native/requirements-browser-fixture.txt
+          python -m venv /tmp/forge-renderer-fixture
+          /tmp/forge-renderer-fixture/bin/pip install --no-deps -r host-extension/requirements.txt -r host-extension/requirements-renderer.txt
+          /tmp/forge-renderer-fixture/bin/pip check
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME"
+          "$CHROME" --version
+          # Fail with a direct browser-start diagnostic instead of a generic
+          # dashboard HTTP 502. The full actual HA capture test still follows.
+          /tmp/forge-renderer-fixture/bin/python - "$CHROME" <<'PYBROWSER'
+          import sys
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(executable_path=sys.argv[1],headless=True,chromium_sandbox=True,args=["--disable-dev-shm-usage","--disable-background-networking","--no-proxy-server"],timeout=20000)
+              page=browser.new_page()
+              page.set_content("<h1>Forge browser startup</h1>")
+              assert page.locator("h1").inner_text()=="Forge browser startup"
+              browser.close()
+          PYBROWSER
+          printf 'FORGE_RENDERER_FIXTURE_PYTHON=%s\nFORGE_RENDERER_FIXTURE_CHROMIUM=%s\n' /tmp/forge-renderer-fixture/bin/python "$CHROME" >> "$GITHUB_ENV"
+      - name: Verify native installation and private administration
+        env:
+          FORGE_REQUIRE_REAL_IPC: '1'
+        run: |
+          python tests/native/test_recovered_native.py
+          python tests/native/test_native_lan.py
+          python tests/native/test_risk_policy.py
+          python tests/native/test_recorder_clear_verify.py
+          python tests/native/test_tool_contract_notice.py
+          python tests/native/test_access_store.py
+          PYTHONPATH=api python scripts/test-update-restart.py
+          export PYTHONPATH=api
+          python scripts/test-native-config-apply-contract.py
+          python scripts/test-frontend-module-migration.py
+          python scripts/test-alexa-inventory-pagination.py
+          python scripts/test-yaml-management.py
+          python scripts/test-native-management.py
+          python scripts/test-platform-management.py
+          python scripts/test-supervisor-management.py
+          python scripts/test-maintenance-management.py
+          python scripts/test-state-query.py
+          python scripts/test-diagnostic-reads.py
+          python scripts/test-batch-performance.py
+          python scripts/test-restore-selection.py
+          python scripts/test-asset-files.py
+          python scripts/test-knowledge-store.py
+          python scripts/test-workflows.py
+          python scripts/test-ha-stream.py
+          python scripts/test-matter-hub.py
+          python scripts/test-service-write.py
+          python scripts/test-host-extension.py
+          python tests/native/test_risk_mcp.py
+          python tests/native/test_service_admin.py
+          python tests/native/test_oauth_clients.py
+          python tests/native/test_telemetry_calendar.py
+          python tests/native/test_dashboard_renderer_pairing.py
+          python tests/native/test_renderer_resources.py
+          python tests/native/test_renderer_relay.py
+          python tests/native/test_renderer_safety.py
+          python tests/native/test_render_profiles.py
+          python tests/native/test_supervisor_log_fallback.py
+      - name: Test German and English native admin
+        run: |
+          npm ci --ignore-scripts --prefix tests/native
+          npm audit --audit-level=low --prefix tests/native
+          node tests/native/test_admin_dom.cjs
+          "$FORGE_RENDERER_FIXTURE_PYTHON" tests/native/test_admin_chart_browser.py
+          "$FORGE_RENDERER_FIXTURE_PYTHON" tests/native/test_admin_reconnect_browser.py
+      - name: Audit actual Forge Python dependency closure
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: |
+          python scripts/native-dependency-inventory.py > /tmp/forge-native-runtime.txt
+          python -m venv /tmp/forge-native-audit
+          /tmp/forge-native-audit/bin/pip install pip-audit
+          /tmp/forge-native-audit/bin/python -m pip_audit --no-deps --disable-pip -r /tmp/forge-native-runtime.txt
+          /tmp/forge-renderer-fixture/bin/python -c 'from importlib.metadata import distributions; print("\n".join(sorted(d.metadata["Name"]+"=="+d.version for d in distributions() if d.metadata["Name"].lower() not in ("pip","setuptools","wheel"))))' > /tmp/forge-renderer-fixture.txt
+          /tmp/forge-native-audit/bin/python -m pip_audit --no-deps --disable-pip -r /tmp/forge-renderer-fixture.txt
+
+  validate_hacs_compat:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14.2'
+      - name: Install FFmpeg for HA Assist audio tests
+        run: bash scripts/ci-install-ffmpeg.sh
+      - name: Install pre-Marketplace HA with its native dependency constraints
+        run: |
+          python -m pip install homeassistant==2026.10.2
+          CONSTRAINTS="$(python -c 'import importlib.util,pathlib;print(pathlib.Path(importlib.util.find_spec("homeassistant").origin).parent/"package_constraints.txt")')"
+          python -m pip install -c "$CONSTRAINTS" -r tests/native/requirements-hacs.txt
+          python -m pip check
+      - name: Verify the official HACS extraction, upgrade and removal in actual HA Core
+        run: |
+          curl --fail --location --proto '=https' --tlsv1.2 --max-time 120 https://github.com/hacs/integration/releases/download/2.0.5/hacs.zip -o /tmp/forge-hacs-fixture.zip
+          echo '97be6b824a4f38e683728cc6dd72367f6b8bad0a43428b1b3b987a3087adf413  /tmp/forge-hacs-fixture.zip' | sha256sum -c -
+          FORGE_HACS_FIXTURE_ZIP=/tmp/forge-hacs-fixture.zip python tests/native/test_recovered_native.py
+
+  validate_renderer_image:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and verify the actual packaged renderer with restrictive extraction permissions
+        run: bash scripts/ci-smoke-renderer.sh
+      - name: Scan the exact built image including OS and Chromium dependencies
+        run: bash scripts/ci-scan-renderer.sh
+
+  release:
+    needs: [validate, validate_native, validate_hacs_compat, validate_renderer_image]
+    if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLIC_RELEASE_ENABLED == 'true'
+    environment: public-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build package from tracked files only
+        run: |
+          VERSION="$(cat VERSION)"
+          set -euo pipefail
+          test "v$VERSION" = "${GITHUB_REF_NAME}"
+          test -s LICENSE
+          python3 scripts/build-native-integration.py ha_mcp_forge.zip
+          sha256sum ha_mcp_forge.zip > ha_mcp_forge.zip.sha256
+          test -s ha_mcp_forge.zip
+      - name: Sign release when configured
+        env:
+          RELEASE_SIGNING_PRIVATE_KEY: ${{ secrets.RELEASE_SIGNING_PRIVATE_KEY }}
+          REQUIRE_RELEASE_SIGNATURE: ${{ vars.REQUIRE_RELEASE_SIGNATURE || 'false' }}
+          RELEASE_SIGNING_PUBLIC_KEY_SHA256: ${{ vars.RELEASE_SIGNING_PUBLIC_KEY_SHA256 }}
+        run: |
+          bash scripts/sign-release.sh ha_mcp_forge.zip
+          VERSION="$(cat VERSION)"
+          assets=("ha_mcp_forge.zip" "ha_mcp_forge.zip.sha256")
+          if [[ -s ha_mcp_forge.zip.sig ]]; then assets+=(ha_mcp_forge.zip.sig); fi
+          python3 scripts/build-release-manifest.py release-manifest.json "${assets[@]}"
+          bash scripts/sign-release.sh release-manifest.json
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(cat VERSION)"
+          awk -v heading="## [$VERSION]" '$0 == heading {active=1; next} active && /^## / {exit} active {print}' CHANGELOG.md > /tmp/forge-release-notes.md
+          test -s /tmp/forge-release-notes.md
+          assets=("ha_mcp_forge.zip" "ha_mcp_forge.zip.sha256")
+          if [[ -s ha_mcp_forge.zip.sig ]]; then assets+=("ha_mcp_forge.zip.sig"); fi
+          assets+=(release-manifest.json)
+          if [[ -s release-manifest.json.sig ]]; then assets+=(release-manifest.json.sig); fi
+          gh release create "v$VERSION" "${assets[@]}" \
+            --verify-tag --title "HA MCP Forge v$VERSION" \
+            --notes-file /tmp/forge-release-notes.md

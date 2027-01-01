@@ -1,0 +1,62 @@
+# Home Assistant Supervisor loads this profile under the app's repository slug.
+# Default-deny file access: the shared volume is accessible only at the IPC child.
+#include <tunables/global>
+profile ha_mcp_forge_dashboard_renderer flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # These permissions do not grant any additional container/host capabilities.
+  # The bootstrap uses the set-ID capabilities; network setup needs only caps
+  # in its new user namespace. Chromium creates its own nested sandbox.
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability setuid,
+  capability setgid,
+  capability setpcap,
+  capability sys_admin,
+  capability net_admin,
+  capability sys_chroot,
+  capability sys_resource,
+  capability kill,
+  network,
+  signal,
+  ptrace (read,trace,readby,tracedby) peer=*_ha_mcp_forge_dashboard_renderer,
+
+  # Runtime and browser files (read/execute only).
+  / r,
+  /app/{,**} mrix,
+  /usr/{,**} mrix,
+  /opt/google/chrome/{,**} mrix,
+  /lib/{,**} mrix,
+  /lib64/{,**} mrix,
+  /bin/{,**} mrix,
+  /sbin/{,**} mrix,
+  /etc/{,**} r,
+  /var/{,**} r,
+  /proc/{,**} r,
+  owner /proc/[0-9]*/{uid_map,gid_map,setgroups,oom_score_adj} rw,
+  /sys/{,**} r,
+  /dev/ r,
+  /dev/{null,zero,full,random,urandom} rw,
+  /dev/pts/{,**} rw,
+  /tmp/{,**} mrwklix,
+  /dev/shm/{,**} mrwkl,
+  /memfd:* mrw,
+
+  # Exact private IPC directory. No read/list rule for the shared-volume root
+  # or any sibling. The runtime verifies both the enforced profile and denial.
+  /share/ha_mcp_forge_renderer/{,**} rwk,
+  deny /share/ r,
+  deny /data/{,**} rwklmx,
+  deny /config/{,**} rwklmx,
+  deny /homeassistant/{,**} rwklmx,
+  deny /media/{,**} rwklmx,
+  deny /ssl/{,**} rwklmx,
+  deny /run/{,**} rwklmx,
+  deny /root/{,**} rwklmx,
+  deny /home/{,**} rwklmx,
+  deny /mnt/{,**} rwklmx,
+  deny /proc/{kcore,sysrq-trigger} rwklmx,
+  deny /sys/kernel/security/{,**} rwklmx,
+  deny mount,
+}

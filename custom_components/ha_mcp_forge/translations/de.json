@@ -1,0 +1,198 @@
+{
+  "config": {
+    "step": {
+      "native": {
+        "title": "HA MCP Forge einrichten",
+        "description": "Vergib eine eindeutige Server-ID, damit deine KI nicht versehentlich den falschen Home-Assistant-Server verwaltet. HTTPS ist jetzt optional. Du kannst später in HA MCP Forge Lokal, LAN oder für eine Cloud-KI eine erreichbare HTTPS-Adresse einrichten. Erkannte HTTPS-Adresse: {origin}. Lasse das Feld für die automatische Erkennung leer. Es wird noch kein KI-Zugang freigegeben.",
+        "data": {
+          "confirm": "Einrichtung bestätigen",
+          "server_id": "Server-ID (eindeutiger Name)",
+          "public_origin": "HTTPS-Adresse (optional, z. B. https://forge.example.org)"
+        }
+      }
+    },
+    "error": {
+      "native_setup_failed": "HA MCP Forge konnte nicht eingerichtet werden. Prüfe die lokale Home-Assistant-Verbindung.",
+      "invalid_identity": "Server-ID: 2–64 Kleinbuchstaben, Zahlen, Bindestriche oder Unterstriche, beginnend mit einem Buchstaben. HTTPS-Adresse ohne Pfad, Passwort oder Parameter."
+    },
+    "abort": {
+      "already_configured": "HA MCP Forge ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "abort": {
+      "managed_in_panel": "Öffne HA MCP Forge über Geräte & Dienste oder direkt unter /ha-mcp-forge."
+    }
+  },
+  "issues": {
+    "integration_restart_required": {
+      "title": "Neustart für HA MCP Forge erforderlich",
+      "description": "Home Assistant neu starten, um die Installation von HA MCP Forge abzuschließen.",
+      "fix_flow": {
+        "step": {
+          "confirm_restart": {
+            "title": "Neustart für HA MCP Forge erforderlich",
+            "description": "Home Assistant neu starten, um die Installation von HA MCP Forge abzuschließen.",
+            "submit": "Neu starten"
+          }
+        },
+        "error": {
+          "backup_busy": "Eine Sicherung oder Wiederherstellung läuft, oder der Sicherungsstatus ist nicht verfügbar. Bitte später erneut versuchen.",
+          "restart_failed": "Home Assistant konnte den Neustart nicht auslösen. Prüfe die Systemmeldungen und versuche es erneut."
+        },
+        "abort": {
+          "stale_notice": "Dieser Neustarthinweis ist nicht mehr aktuell. Öffne gegebenenfalls den aktuellen Hinweis erneut."
+        }
+      }
+    },
+    "pending_approval": {
+      "title": "HA MCP Forge: Freigabe erforderlich",
+      "description": "{summary}",
+      "fix_flow": {
+        "step": {
+          "decision": {
+            "title": "Freigabe entscheiden",
+            "description": "{summary}\n\n[Vollständige Details in HA MCP Forge anzeigen](/ha-mcp-forge?tab=approvals)",
+            "data": {
+              "decision": "Entscheidung"
+            },
+            "submit": "Bestätigen"
+          }
+        },
+        "error": {
+          "approval_stale": "Die Freigabe ist nicht mehr verfügbar."
+        },
+        "abort": {
+          "approval_stale": "Dieser Auftrag ist nicht mehr offen."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "requests_total": {
+        "name": "Anfragen gesamt"
+      },
+      "failures_total": {
+        "name": "Fehlgeschlagene Anfragen gesamt"
+      },
+      "estimated_input_total": {
+        "name": "Geschätzte Eingabetokens gesamt"
+      },
+      "estimated_output_total": {
+        "name": "Geschätzte Ausgabetokens gesamt"
+      },
+      "requests_minute": {
+        "name": "Anfragen in dieser Minute"
+      },
+      "requests_hour": {
+        "name": "Anfragen in dieser Stunde"
+      },
+      "requests_day": {
+        "name": "Anfragen heute"
+      },
+      "requests_month": {
+        "name": "Anfragen diesen Monat"
+      },
+      "discarded_statistics": {
+        "name": "Verworfene Statistikdaten"
+      },
+      "mean_processing_time_ms": {
+        "name": "Mittlere Bearbeitungszeit dieser Minute"
+      },
+      "last_successful_access": {
+        "name": "Letzter erfolgreicher Zugriff"
+      },
+      "access_requests": {
+        "name": "Anfragen gesamt"
+      },
+      "access_last_successful_access": {
+        "name": "Letzte erfolgreiche Verbindung"
+      }
+    },
+    "switch": {
+      "external_access": {
+        "name": "Externer Zugriff"
+      },
+      "restart_after_update": {
+        "name": "Update-Regel: Neustart erlauben"
+      },
+      "access_enabled": {
+        "name": "Zugang aktiv"
+      }
+    },
+    "select": {
+      "risk_restart": {
+        "name": "Regel: Home Assistant Neustart",
+        "state": {
+          "block": "Gesperrt",
+          "confirm": "Freigabe erforderlich",
+          "allow": "Erlaubt"
+        }
+      },
+      "risk_host_restart": {
+        "name": "Regel: Host-Neustart",
+        "state": {
+          "block": "Gesperrt",
+          "confirm": "Freigabe erforderlich",
+          "allow": "Erlaubt"
+        }
+      },
+      "risk_service_restart": {
+        "name": "Regel: Dienst-Neustart",
+        "state": {
+          "block": "Gesperrt",
+          "confirm": "Freigabe erforderlich",
+          "allow": "Erlaubt"
+        }
+      },
+      "risk_updates": {
+        "name": "Regel: Updates vorhandener Komponenten",
+        "state": {
+          "block": "Gesperrt",
+          "confirm": "Freigabe erforderlich",
+          "allow": "Erlaubt"
+        }
+      },
+      "risk_destructive": {
+        "name": "Regel: Löschen und Wiederherstellen",
+        "state": {
+          "block": "Gesperrt",
+          "confirm": "Freigabe erforderlich",
+          "allow": "Erlaubt"
+        }
+      },
+      "risk_security": {
+        "name": "Regel: Sicherheit und Zugänge",
+        "state": {
+          "block": "Gesperrt",
+          "confirm": "Freigabe erforderlich",
+          "allow": "Erlaubt"
+        }
+      },
+      "risk_installations": {
+        "name": "Regel: Neuinstallationen",
+        "state": {
+          "block": "Gesperrt",
+          "confirm": "Freigabe erforderlich",
+          "allow": "Erlaubt"
+        }
+      },
+      "access_mode": {
+        "name": "Zugriffsart",
+        "state": {
+          "read_only": "Nur lesen",
+          "read_write": "Lesen und schreiben"
+        }
+      }
+    },
+    "button": {
+      "revoke_oauth_all": {
+        "name": "OAuth-Zugänge widerrufen"
+      },
+      "rotate_oauth_password": {
+        "name": "OAuth-Passwort erneuern"
+      }
+    }
+  }
+}

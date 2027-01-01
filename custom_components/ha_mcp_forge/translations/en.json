@@ -1,0 +1,198 @@
+{
+  "config": {
+    "step": {
+      "native": {
+        "title": "Set up HA MCP Forge",
+        "description": "Choose a unique server ID to protect against accidental changes to another Home Assistant installation. HTTPS is optional during setup: you can configure a local or LAN connection later in HA MCP Forge, or use a reachable HTTPS address for cloud assistants. Detected HTTPS address: {origin}. Leave blank to use automatic detection. No AI access is authorized automatically.",
+        "data": {
+          "confirm": "Confirm setup",
+          "server_id": "Server ID (choose a unique name)",
+          "public_origin": "HTTPS address (optional, e.g. https://forge.example.org)"
+        }
+      }
+    },
+    "error": {
+      "native_setup_failed": "HA MCP Forge could not be installed. Check the local Home Assistant connection.",
+      "invalid_identity": "Use a unique ID of 2–64 lowercase letters, digits, hyphens or underscores. Start with a letter. HTTPS address: no path, password or query."
+    },
+    "abort": {
+      "already_configured": "HA MCP Forge is already configured."
+    }
+  },
+  "options": {
+    "abort": {
+      "managed_in_panel": "Open HA MCP Forge from Devices & Services or directly at /ha-mcp-forge."
+    }
+  },
+  "issues": {
+    "integration_restart_required": {
+      "title": "Restart required for HA MCP Forge",
+      "description": "Restart Home Assistant to complete the installation of HA MCP Forge.",
+      "fix_flow": {
+        "step": {
+          "confirm_restart": {
+            "title": "Restart required for HA MCP Forge",
+            "description": "Restart Home Assistant to complete the installation of HA MCP Forge.",
+            "submit": "Restart"
+          }
+        },
+        "error": {
+          "backup_busy": "A backup or restore is running, or backup status is unavailable. Try again later.",
+          "restart_failed": "Home Assistant could not start the restart. Check the system messages and try again."
+        },
+        "abort": {
+          "stale_notice": "This restart notice is no longer current. Reopen the current notice if needed."
+        }
+      }
+    },
+    "pending_approval": {
+      "title": "HA MCP Forge: Approval required",
+      "description": "{summary}",
+      "fix_flow": {
+        "step": {
+          "decision": {
+            "title": "Decide approval",
+            "description": "{summary}\n\n[View full details in HA MCP Forge](/ha-mcp-forge?tab=approvals)",
+            "data": {
+              "decision": "Decision"
+            },
+            "submit": "Confirm"
+          }
+        },
+        "error": {
+          "approval_stale": "This approval is no longer available."
+        },
+        "abort": {
+          "approval_stale": "This request is no longer pending."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "requests_total": {
+        "name": "Total requests"
+      },
+      "failures_total": {
+        "name": "Failed requests total"
+      },
+      "estimated_input_total": {
+        "name": "Estimated input tokens total"
+      },
+      "estimated_output_total": {
+        "name": "Estimated output tokens total"
+      },
+      "requests_minute": {
+        "name": "Requests this minute"
+      },
+      "requests_hour": {
+        "name": "Requests this hour"
+      },
+      "requests_day": {
+        "name": "Requests today"
+      },
+      "requests_month": {
+        "name": "Requests this month"
+      },
+      "discarded_statistics": {
+        "name": "Discarded statistics"
+      },
+      "mean_processing_time_ms": {
+        "name": "Mean processing time this minute"
+      },
+      "last_successful_access": {
+        "name": "Last successful access"
+      },
+      "access_requests": {
+        "name": "Total requests"
+      },
+      "access_last_successful_access": {
+        "name": "Last successful connection"
+      }
+    },
+    "switch": {
+      "external_access": {
+        "name": "External access"
+      },
+      "restart_after_update": {
+        "name": "Update policy: allow restart"
+      },
+      "access_enabled": {
+        "name": "Access enabled"
+      }
+    },
+    "select": {
+      "risk_restart": {
+        "name": "Policy: Home Assistant restart",
+        "state": {
+          "block": "Blocked",
+          "confirm": "Approval required",
+          "allow": "Allowed"
+        }
+      },
+      "risk_host_restart": {
+        "name": "Policy: Host restart",
+        "state": {
+          "block": "Blocked",
+          "confirm": "Approval required",
+          "allow": "Allowed"
+        }
+      },
+      "risk_service_restart": {
+        "name": "Policy: Service restart",
+        "state": {
+          "block": "Blocked",
+          "confirm": "Approval required",
+          "allow": "Allowed"
+        }
+      },
+      "risk_updates": {
+        "name": "Policy: updates to existing components",
+        "state": {
+          "block": "Blocked",
+          "confirm": "Approval required",
+          "allow": "Allowed"
+        }
+      },
+      "risk_destructive": {
+        "name": "Policy: Deletion and recovery",
+        "state": {
+          "block": "Blocked",
+          "confirm": "Approval required",
+          "allow": "Allowed"
+        }
+      },
+      "risk_security": {
+        "name": "Policy: Security and access",
+        "state": {
+          "block": "Blocked",
+          "confirm": "Approval required",
+          "allow": "Allowed"
+        }
+      },
+      "risk_installations": {
+        "name": "Policy: new installations",
+        "state": {
+          "block": "Blocked",
+          "confirm": "Approval required",
+          "allow": "Allowed"
+        }
+      },
+      "access_mode": {
+        "name": "Access mode",
+        "state": {
+          "read_only": "Read only",
+          "read_write": "Read and write"
+        }
+      }
+    },
+    "button": {
+      "revoke_oauth_all": {
+        "name": "OAuth access: revoke all"
+      },
+      "rotate_oauth_password": {
+        "name": "OAuth access: renew password"
+      }
+    }
+  }
+}

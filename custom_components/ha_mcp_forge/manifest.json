@@ -1,0 +1,30 @@
+{
+  "domain": "ha_mcp_forge",
+  "name": "HA MCP Forge",
+  "version": "4.5.3",
+  "config_flow": true,
+  "documentation": "https://github.com/Bigdeath/ha-mcp-forge",
+  "codeowners": [
+    "@Bigdeath"
+  ],
+  "iot_class": "local_polling",
+  "integration_type": "service",
+  "dependencies": [
+    "http",
+    "websocket_api",
+    "persistent_notification"
+  ],
+  "after_dependencies": [
+    "frontend",
+    "mqtt"
+  ],
+  "single_config_entry": true,
+  "requirements": [
+    "fastapi==0.167.0",
+    "starlette==1.10.0",
+    "websocket-client==1.9.2",
+    "python-multipart==0.0.34",
+    "PyYAML==6.0.3"
+  ],
+  "issue_tracker": "https://github.com/Bigdeath/ha-mcp-forge/issues"
+}
