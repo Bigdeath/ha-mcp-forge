@@ -24,6 +24,9 @@ activity statistics store only bounded, allowlisted structured command
 selectors and targets, never free text, credentials or response content.
 Only human HA administrators can retrieve details.</p>
 <h2 id="access-and-authentication">Access and authentication</h2>
+<p>HA MCP Forge uses its own automatically created local system user for
+actions in Home Assistant. You do not need to create a separate user. HA
+MCP Forge activity shows which AI connection initiated the request.</p>
 <ul>
 <li>External access is locked by default. Enable it deliberately and use
 trusted HTTPS. Unencrypted LAN access is restricted to explicitly
@@ -70,8 +73,8 @@ redirect validation</td>
 </tr>
 <tr class="odd">
 <td>Permissions</td>
-<td>Per-client read/write profiles, optional explicit entity scope, six
-critical-action policy groups</td>
+<td>Per-client read/write profiles, optional explicit entity scope,
+seven critical-action policy groups</td>
 </tr>
 <tr class="even">
 <td>Approval</td>

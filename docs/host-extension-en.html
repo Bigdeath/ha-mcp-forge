@@ -11,22 +11,48 @@
 and image sources</h1>
 <p><a href="host-extension.html">Deutsch</a> · English · <a
 href="README.en.html">Home</a></p>
-<p>HA MCP Forge does not require an additional server application for
-its normal features. Most diagnostics use Home Assistant, its
-integrations and directly reachable services.</p>
-<h2 id="zigbee2mqtt-logs">Zigbee2MQTT logs</h2>
+<p>HA MCP Forge reads available logs through Home Assistant and its
+directly reachable services.</p>
+<h2 id="troubleshooting-with-logs">Troubleshooting with logs</h2>
+<p>Ask your AI to investigate errors in Zigbee2MQTT and Node-RED. The
+available messages depend on your installation.</p>
+<h3 id="zigbee2mqtt">Zigbee2MQTT</h3>
 <ul>
-<li><strong>Live:</strong> Inspect recent messages for the configured
-Zigbee2MQTT base topic through Home Assistant's existing MQTT
-connection.</li>
-<li><strong>Home Assistant OS:</strong> If the matching app has been
-verified, its available logs can be read.</li>
-<li><strong>External installation:</strong> If historical text logs
-cannot be reached through MQTT or the app interface, share only the
-intended log directory with Home Assistant as read-only. HA MCP Forge
-looks under <code>/config/zigbee2mqtt/log</code>. No credentials, full
-host access or Docker socket are required.</li>
+<li><p><strong>Recent messages:</strong> HA MCP Forge uses Home
+Assistant's existing MQTT connection. Check the Zigbee2MQTT base topic
+under <strong>Settings → Optional connections</strong> (normally
+<code>zigbee2mqtt</code>). Only messages actually received through MQTT
+are available.</p></li>
+<li><p><strong>Home Assistant OS:</strong> Logs can be read if the
+matching Zigbee2MQTT app is detected and reachable.</p></li>
+<li><p><strong>Home Assistant Container:</strong> For older messages,
+you can mount your actual Zigbee2MQTT log directory read-only into the
+Home Assistant container at <code>/config/zigbee2mqtt/log</code> (or the
+corresponding folder if HA uses a different config directory). The
+source path on your host can be anywhere. Zigbee2MQTT must actually
+write files named <code>log.log</code> or <code>log.txt</code>;
+subdirectories are included.</p>
+<p>Example additional volume mapping in your existing Home Assistant
+stack:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">volumes</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> /your/zigbee2mqtt/log:/config/zigbee2mqtt/log:ro</span></span></code></pre></div>
+<p>Replace the example source path with your real log directory and keep
+all existing volumes. Recreate the Home Assistant container with the
+updated mapping. Check the detected source under <strong>Optional
+connections</strong>, then ask your AI to read the latest Zigbee2MQTT
+logs.</p></li>
 </ul>
+<h3 id="node-red">Node-RED</h3>
+<p>Recent logs can be read from a detected and reachable Node-RED app on
+Home Assistant OS. For external installations, you can make a text log
+available read-only at <code>nodered/log/node-red.log</code> inside the
+Home Assistant configuration directory. Node-RED must actually write the
+file. Without permission to read log contents, only timestamps and
+severity levels are returned.</p>
+<p>HA MCP Forge 4.5.3 does not automatically discover arbitrary
+additional log files. Share only the log sources needed for these
+features, not the whole host.</p>
 <h2 id="dashboard-captures">Dashboard captures</h2>
 <p>After explicitly approving a dashboard, HA MCP Forge can request an
 image automatically. Install the optional rendering service once. On

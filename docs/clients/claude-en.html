@@ -16,13 +16,14 @@ href="https://support.claude.com/en/articles/11175166-get-started-with-custom-co
 remote MCP connector documentation</a>. End-to-end compatibility between
 Claude and HA MCP Forge has not yet been confirmed.</p>
 <ol type="1">
-<li>Under <strong>HA MCP Forge → Setup</strong>, copy the reachable
-HTTPS MCP address and enable external access.</li>
+<li>Under <strong>HA MCP Forge → Setup → AI connections</strong>, create
+a connection with Claude as the provider. Copy the reachable HTTPS MCP
+address and enable external access.</li>
 <li>In Claude's connector settings, create a custom remote MCP connector
 with a clear name and the complete MCP address.</li>
 <li>Choose OAuth with DCR if offered. If an additional redirect URI is
 required, allow only its exact documented URL under <strong>HA MCP Forge
-→ Settings → Additional AI clients</strong>.</li>
+→ Clients → Advanced OAuth settings</strong>.</li>
 <li>Sign in with the HA MCP Forge password and ask your AI which rooms
 are configured.</li>
 </ol>

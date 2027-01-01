@@ -11,13 +11,12 @@
 usage</h1>
 <p>English · <a href="forge-user-guide-de.html">Deutsch</a> · <a
 href="README.en.html">Home</a></p>
-<p>HA MCP Forge is an independent Home Assistant integration with its
-own MCP server. Install it once, connect the AI assistants you choose,
-and manage access and optional services inside Home Assistant.</p>
+<p>Install HA MCP Forge in Home Assistant and connect the AI assistants
+you choose. Manage all connections and permissions there.</p>
 <h2 id="requirements">Requirements</h2>
 <ul>
-<li>Home Assistant OS (including Green) or Home Assistant Container with
-a compatible HA version.</li>
+<li>Home Assistant OS or Home Assistant Container running Home Assistant
+Core 2026.10.2 or later. See the tested installation types.</li>
 <li>Administrator access to Home Assistant.</li>
 <li>HACS or Marketplace for installation and updates.</li>
 <li>An AI assistant with compatible MCP transport and
@@ -42,13 +41,12 @@ Forge → Settings → Display. Open it again via Settings → Devices &amp;
 services → HA MCP Forge → Configure or <code>/ha-mcp-forge</code>.</li>
 </ol>
 <h2 id="2-connect-an-ai-assistant">2. Connect an AI assistant</h2>
-<p>Open <strong>Setup → AI connections</strong> and create a separate
-access for each assistant. New connections start read-only. Choose the
-transport and provider and reveal only its own credential.</p>
-<p>Under <strong>Setup → AI connections</strong>, reveal and copy the
-credential only for the specific connection you are configuring. OAuth
-credentials and LAN keys are separate from your Home Assistant
-password.</p>
+<p>Open <strong>HA MCP Forge → Setup → AI connections</strong> and
+create a separate connection for each assistant. Choose the connection
+type and provider. Copy the displayed MCP address and the individual
+sign-in password or key. New connections start read-only. Enable write
+access if needed. These credentials are separate from your Home
+Assistant password.</p>
 <p>Choose the <a href="clients/index-en.html">AI assistant guide</a> and,
 if needed, a <a href="remote-access-en.html">remote access method</a>.</p>
 <p><strong>External connection (HTTPS/OAuth):</strong></p>
@@ -119,9 +117,26 @@ locally.</td>
 <td>Connection address, sign-in details and instructions.</td>
 </tr>
 <tr class="even">
+<td>Clients</td>
+<td>Review registered connections, sign-ins and their permissions.</td>
+</tr>
+<tr class="odd">
+<td>Image permissions</td>
+<td>Approve cameras, images and dashboard captures.</td>
+</tr>
+<tr class="even">
+<td>Notifications</td>
+<td>Configure which devices and services receive notices and approval
+requests.</td>
+</tr>
+<tr class="odd">
 <td>Settings</td>
-<td>Lock external access, revoke clients, rotate keys, configure
-permissions and optional connections.</td>
+<td>Manage external access, permissions, display and optional
+connections.</td>
+</tr>
+<tr class="even">
+<td>Uninstall</td>
+<td>Choose which data to keep when removing the integration.</td>
 </tr>
 </tbody>
 </table>
@@ -149,7 +164,8 @@ upgrades.</p>
 permissions. Under <strong>Clients</strong>, select read-only or read
 and write and confirm the change. Save the display name and optional
 exact-entity restrictions separately. Revoked clients must sign in
-again. Rotating the OAuth password revokes previous OAuth grants.
+again. Changing an individual sign-in password revokes only the affected
+connection. Global OAuth controls apply to all OAuth connections.
 External access can be locked without disabling local administration or
 Home Assistant.</p>
 <p><strong>Restart after an update:</strong> this separate setting
@@ -184,40 +200,28 @@ applies to the exact pending request. The HA web notification drawer
 itself does not support direct action buttons. No automatic
 notifications to other devices.</p>
 <h2 id="4-optional-connections">4. Optional connections</h2>
-<p>No optional services are needed for the regular Home Assistant
-connection.</p>
 <ul>
 <li><p><strong>Node-RED:</strong> Test the existing service and provide
 its username/password or API token if required. Read and write
 capability depends on its configured permissions.</p></li>
 <li><p><strong>Zigbee2MQTT:</strong> Read recent messages through the
-existing HA MQTT connection. In Settings → Optional connections, adjust
-the MQTT base topic (default: <code>zigbee2mqtt</code>) or leave it
-empty to disable live logging. At most 500 entries remain in memory for
-up to one hour, without Recorder writes. Use available HAOS app logs or
-a read-only log directory for older or debug messages not published on
-MQTT. <a href="host-extension-en.html">More about external
-logs</a>.</p></li>
-<li><p><strong>Node-RED logs:</strong> Recent logs are available for a
-verified matching HAOS app. An external Node-RED can optionally mount an
-intended text log read-only into HA at
-<code>/config/nodered/log/node-red.log</code>. No Docker socket access.
-Without local log-text permission only timestamp/level metadata is
-returned; precise time filtering requires actual UTC timestamps.
+existing MQTT connection. Under <strong>Settings → Optional
+connections</strong>, adjust the base topic (normally
+<code>zigbee2mqtt</code>). Up to 500 messages remain in memory for up to
+one hour. For older messages, use one of the <a
+href="host-extension-en.html#troubleshooting-with-logs">supported log
+sources</a>.</p></li>
+<li><p><strong>Node-RED logs:</strong> Inspect errors and messages from
+a reachable app or an explicitly provided log file. <a
+href="host-extension-en.html#node-red">Set up log access</a>.
 <strong>Additional diagnostics:</strong> inspect MQTT device metadata,
 Bluetooth scanners, Home Assistant Link and Assist runs. MQTT payloads,
 voice transcripts and account data are excluded. See the <a
 href="api-en.html">interface reference</a>.</p></li>
-<li><p><strong>Node-RED package updates:</strong> Select installed
-public npm packages under Optional connections. Bounded asynchronous
-version checks run every six hours by default. Updates appear in the
-normal HA updates list; install consciously using the palette manager or
-a confirmed HA MCP Forge package plan, never automatically. For the HA
-WebSocket package, <code>context_status</code> reads the existing
-context store and <code>context_persistent</code> can switch to an
-already configured persistent store after exact revision and
-confirmation. HA MCP Forge does not edit Node-RED settings.js
-automatically.</p></li>
+<li><p><strong>Node-RED package updates:</strong> Under Optional
+connections, select installed packages for which you want update
+notices. Available updates appear in Home Assistant's normal update
+list. Install updates consciously, not automatically.</p></li>
 <li><p><strong>Matter Hub:</strong> Configure a reachable service with
 suitable credentials. HA MCP Forge reads bridges, compatibility
 warnings, diagnostics, mappings and logs and proposes corrections. It
@@ -257,10 +261,10 @@ necessary. Wait for any active backup to finish first. Open HA MCP Forge
 again after the restart. Only if the old version is still displayed,
 reload without the browser cache.</p>
 <p>To uninstall, select whether HA MCP Forge-owned data should be
-retained under <strong>Settings → Removal</strong>, then remove the
-integration in Home Assistant. MCP credentials are revoked. Other Home
-Assistant configuration is unaffected. Remove the component files
-through your installation manager afterwards.</p>
+retained under <strong>Uninstall</strong>, then remove the integration
+in Home Assistant. MCP credentials are revoked. Other Home Assistant
+configuration is unaffected. Remove the component files through your
+installation manager afterwards.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
 <li>Cannot connect? Check the external access lock, endpoint

@@ -11,14 +11,13 @@
 Einrichtung und Bedienung</h1>
 <p>Deutsch · <a href="forge-user-guide-en.html">English</a> · <a
 href="../index.html">Startseite</a></p>
-<p>HA MCP Forge ist eine eigenständige Home-Assistant-Integration mit
-einem eigenen MCP-Server. Du installierst sie einmal und verbindest die
-gewünschten KI-Assistenten. HA MCP Forge verwaltet die Zugänge und die
-optionalen Dienste in Home Assistant.</p>
+<p>Installiere HA MCP Forge in Home Assistant und verbinde die
+gewünschten KI-Assistenten. Alle Zugänge und Berechtigungen verwaltest
+du dort.</p>
 <h2 id="voraussetzungen">Voraussetzungen</h2>
 <ul>
-<li>Home Assistant OS (auch Green) oder Home Assistant Container mit
-einer kompatiblen HA-Version.</li>
+<li>Home Assistant OS oder Home Assistant Container ab Home Assistant
+Core 2026.10.2. Beachte die getesteten Installationsvarianten.</li>
 <li>Administratorzugang zu Home Assistant.</li>
 <li>HACS oder Marketplace zur Installation und Aktualisierung der
 Integration.</li>
@@ -224,46 +223,33 @@ noch offenen Auftrag. Die HA-Web-Benachrichtigungsleiste selbst bietet
 keine direkten Aktionsbuttons. Keine automatische Benachrichtigung
 anderer Geräte.</p>
 <h2 id="4-optionale-verbindungen">4. Optionale Verbindungen</h2>
-<p>HA MCP Forge benötigt keine zusätzlichen Dienste, um die normale
-Home-Assistant-Verbindung zu nutzen.</p>
 <ul>
 <li><p><strong>Node-RED:</strong> Verbindung zum vorhandenen Dienst
 testen; falls nötig dessen Benutzername/Passwort oder API-Token
 eingeben. Lesen und Schreiben hängen von den vorhandenen Rechten
 ab.</p></li>
-<li><p><strong>Zigbee2MQTT:</strong> Aktuelle Meldungen über die bereits
-eingerichtete HA-MQTT-Verbindung lesen. Unter Einstellungen → Optionale
-Verbindungen das Basis-Topic anpassen (Standard:
-<code>zigbee2mqtt</code>), leer lassen zum Abschalten. Die letzten
-höchstens 500 Meldungen bleiben maximal eine Stunde im RAM, ohne
-Recorder-Aufzeichnung. Ältere oder nicht über MQTT veröffentlichte
-Debugmeldungen über erreichbare HAOS-App-Logs oder ein
-schreibgeschütztes Logverzeichnis lesen. <a
-href="host-extension.html">Weitere Hinweise zu externen
-Protokollen</a>.</p></li>
-<li><p><strong>Node-RED-Protokolle:</strong> Bei einer verifiziert
-zugeordneten HAOS-App sind deren aktuelle Logs lesbar. Bei einem
-externen Node-RED kann optional eine dafür vorgesehene Textlogdatei
-schreibgeschützt als <code>/config/nodered/log/node-red.log</code> in HA
-eingebunden werden. Kein Zugriff auf den Docker-Socket. Ohne lokale
-Freigabe werden nur Zeit-/Level-Metadaten ausgegeben. Wenn
-UTC-Zeitstempel fehlen, ist keine exakte Zeitfilterung möglich.
+<li><p><strong>Zigbee2MQTT:</strong> Aktuelle Meldungen über die
+vorhandene MQTT-Verbindung lesen. Unter <strong>Einstellungen →
+Optionale Verbindungen</strong> kannst du das Basis-Topic anpassen
+(Standard: <code>zigbee2mqtt</code>). Die letzten höchstens 500
+Meldungen bleiben maximal eine Stunde im Speicher. Für ältere Meldungen
+nutze eine der <a
+href="host-extension.html#protokolle-zur-fehlersuche">unterstützten
+Protokollquellen</a>.</p></li>
+<li><p><strong>Node-RED-Protokolle:</strong> Fehler und Meldungen aus
+einer erreichbaren App oder einer ausdrücklich bereitgestellten
+Protokolldatei prüfen. <a
+href="host-extension.html#node-red">Protokollzugriff einrichten</a>.
 <strong>Weitere Diagnosen:</strong> MQTT-Geräte, Bluetooth-Scanner, Home
 Assistant Link und Assist-Ausführungen lassen sich gezielt prüfen. Es
 werden weder MQTT-Nachrichteninhalte noch Sprachtranskripte oder
 Kontodaten ausgegeben. Details findest du in der <a
 href="api.html">Schnittstellenreferenz</a>.</p></li>
-<li><p><strong>Node-RED-Paketupdates:</strong> Unter Optionale
-Verbindungen öffentliche installierte npm-Pakete auswählen. Die
-Versionsprüfung erfolgt asynchron in begrenzten Abständen, standardmäßig
-alle sechs Stunden. Updates erscheinen in der normalen
-HA-Updateübersicht; Installation erfolgt bewusst über Node-RED oder
-einen freigegebenen HA MCP Forge-Paketplan, nicht automatisch. Das
-HA-WebSocket-Paket kann über <code>context_status</code> seinen
-vorhandenen Kontextspeicher melden und über
-<code>context_persistent</code> nach exakter Vorschau und Bestätigung in
-einen bereits konfigurierten dauerhaften Speicher wechseln. HA MCP Forge
-ändert nicht automatisch die Node-RED-settings.js.</p></li>
+<li><p><strong>Node-RED-Paketupdates:</strong> Wähle unter Optionale
+Verbindungen die installierten Pakete aus, für die du Updates sehen
+möchtest. Verfügbare Updates erscheinen in der normalen
+Home-Assistant-Updateübersicht. Installiere sie bewusst, nicht
+automatisch.</p></li>
 <li><p><strong>Matter Hub:</strong> Verbindung mit passenden
 Zugangsdaten einrichten. HA MCP Forge liest Brücken,
 Kompatibilitätswarnungen, Diagnosen, Zuordnungen und Logs und schlägt

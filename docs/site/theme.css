@@ -94,3 +94,7 @@ article { overflow-wrap: anywhere; }
   .forge-hero { padding: 1rem; }
   .forge-hero h1 { font-size: clamp(1.55rem,7.5vw,2.4rem); }
 }
+
+/* Keep the official My Home Assistant badge visually unmodified. */
+.cta a.official-badge { flex: 0 1 285px; display: inline-flex; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.forge-hero .cta img { width: 100%; max-width: 285px; height: auto; max-height: none; filter: none; }
