@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fernzugriff | HA MCP Forge (DE)</title>
+<meta name="description" content="Wähle die passende HTTPS-Adresse und richte einen Fernzugriff ein, der die Home-Assistant-Oberfläche privat lässt.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/remote-access-de.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/remote-access-de.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/remote-access-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/remote-access-de.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="../index.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="remote-access-en.html">English</a></header>
+<main class="layout"><nav aria-label="Dokumentation"><span class="group">Dokumentation</span><a href="../index.html">Übersicht</a><a href="forge-user-guide-de.html">Installation &amp; Bedienung</a><a href="remote-access-de.html" aria-current="page">Fernzugriff</a><a href="clients/chatgpt.html">ChatGPT</a><a href="clients/claude.html">Claude</a><a href="connections-de.html">Verbindungen</a><a href="../SECURITY.html">Sicherheit</a><a href="api.html">Schnittstellen</a><a href="host-extension.html">Optionale Funktionen</a></nav><article><h1 id="ha-mcp-forge-verbinden-welche-netzwerkadresse-brauche-ich">HA
+MCP Forge verbinden: Welche Netzwerkadresse brauche ich?</h1>
+<p><a href="remote-access-en.html">English</a> · <a
+href="../index.html">Startseite</a></p>
+<p>Du möchtest deine KI verbinden, weißt aber nicht, welche Adresse du
+eintragen sollst? Beginne mit deiner vorhandenen
+Home-Assistant-Einrichtung. Die richtige MCP-Adresse findest du immer in
+<strong>HA MCP Forge → Einrichtung</strong>. Die folgenden Beispiele
+sind Platzhalter.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Ausgangslage</th>
+<th>Anleitung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ich betreibe meine KI zu Hause.</td>
+<td><a href="#nur-im-eigenen-netz">Nur im eigenen Netz</a></td>
+</tr>
+<tr class="even">
+<td>Ich möchte <strong>nur HA MCP Forge</strong> und nicht Home
+Assistant im Internet erreichbar machen.</td>
+<td><a href="#nur-ha-mcp-forge-freigeben">Nur HA MCP Forge
+freigeben</a></td>
+</tr>
+<tr class="odd">
+<td>Ich habe bereits einen HTTPS-Zugang über einen Reverse-Proxy.</td>
+<td><a href="#nginx-proxy-manager">Nginx Proxy Manager</a></td>
+</tr>
+<tr class="even">
+<td>Ich nutze die FRITZ!Box und MyFRITZ oder DynDNS.</td>
+<td><a href="#myfritz-und-dyndns">MyFRITZ und DynDNS</a></td>
+</tr>
+<tr class="odd">
+<td>Ich habe Home Assistant Link.</td>
+<td><a href="#home-assistant-link-nabu-casa">Home Assistant
+Link</a></td>
+</tr>
+</tbody>
+</table>
+<p>ChatGPT und andere cloudbasierte KI-Assistenten laufen außerhalb
+deines Heimnetzes. Ein lokaler Name wie <code>homeassistant.local</code>
+oder eine private IP-Adresse reicht ihnen nicht. Nutze eine erreichbare
+HTTPS-Verbindung mit gültigem Zertifikat. Betreibe niemals einen
+unverschlüsselten MCP-Zugang im Internet.</p>
+<h2 id="nur-im-eigenen-netz">Nur im eigenen Netz</h2>
+<ol type="1">
+<li>Öffne HA MCP Forge → Einrichtung und prüfe die angebotene
+Adresse.</li>
+<li>Nutze bevorzugt eine vertrauenswürdige HTTPS-Adresse, die dein
+lokaler KI-Client erreichen kann.</li>
+<li>Falls dein lokaler Client ausschließlich HTTP unterstützt, aktiviere
+unter Einstellungen den LAN-Zugang, wähle die interne Bind-Adresse und
+das berechtigte private Subnetz. Kopiere den LAN-Schlüssel für die
+Bearer-Anmeldung. Der Client muss diese Anmeldung unterstützen.</li>
+<li>Eine KI innerhalb derselben Home-Assistant-Netzwerkumgebung kann
+alternativ den angezeigten authentifizierten Loopback-Zugang
+verwenden.</li>
+<li>Frage deine KI nach einem Geräte- oder Entitätszustand.</li>
+</ol>
+<p>Leite den LAN- oder Loopback-Port nicht im Router weiter. Für lokale
+KI-Clients genügt die interne Erreichbarkeit.</p>
+<h2 id="nginx-proxy-manager">Nginx Proxy Manager</h2>
+<p>Wenn Home Assistant bereits über Nginx Proxy Manager (NPM) und ein
+gültiges Zertifikat erreichbar ist, verwende diesen HTTPS-Zugang weiter.
+Eine zweite öffentliche Adresse ist optional: unter HA MCP Forge →
+Einrichtung → Verbindungsparameter ändern eine eigene HTTPS-Domain
+eintragen oder die automatisch erkannte Adresse verwenden.</p>
+<p>Bei einer neuen Einrichtung:</p>
+<ol type="1">
+<li>Stelle sicher, dass ein Domainname auf deinen erreichbaren Anschluss
+zeigt.</li>
+<li>Öffne NPM → Proxy Hosts → Add Proxy Host. Gib den Domainnamen ein.
+Als Ziel wählst du den tatsächlichen internen Home-Assistant-Host und
+dessen HTTP- oder HTTPS-Port. Neue Home-Assistant-OS-Installationen
+verwenden seit 2026.8 standardmäßig Port 80, Home Assistant Container in
+der Regel Port 8123. Verwende das zum Ziel passende Schema.</li>
+<li>Aktiviere WebSocket-Unterstützung für Home Assistant. Im SSL-Bereich
+verwende ein gültiges Zertifikat für den Domainnamen und leite HTTP auf
+HTTPS um.</li>
+<li>Konfiguriere in Home Assistant die extern erreichbare HTTPS-Adresse
+unter Einstellungen → System → Netzwerk. Vertraue ausschließlich der
+tatsächlichen Adresse deines Reverse-Proxys, nicht dem kompletten
+Internet. Siehe <a
+href="https://www.home-assistant.io/integrations/http/#reverse-proxies">HA-HTTP-Dokumentation</a>.</li>
+<li>Die Weiterleitung muss sowohl die vorgesehenen MCP- und OAuth-Pfade
+unter <code>/api/ha_mcp_forge/</code> als auch die zugehörigen
+<code>/.well-known/</code>-Pfade erhalten. Keine URL-Umschreibung und
+keine zusätzliche vorgeschaltete HTTP-Basic-Anmeldung für diese
+Endpunkte erzwingen.</li>
+<li>Prüfe <a href="#verbindung-prüfen">die tatsächliche MCP-Adresse</a>,
+aktiviere anschließend den externen Zugang in HA MCP Forge und richte
+deine KI ein.</li>
+</ol>
+<p>Ein Reverse-Proxy ist kein Ersatz für die Authentifizierung in Home
+Assistant und HA MCP Forge. Wenn du noch keinen Fernzugriff betreibst,
+beachte die <a
+href="https://www.home-assistant.io/docs/configuration/remote/">HA-Anleitung
+für sicheren Fernzugriff</a> und beschränke die Routerfreigaben auf die
+notwendige HTTPS-Verbindung.</p>
+<h2 id="nur-ha-mcp-forge-freigeben">Nur HA MCP Forge freigeben</h2>
+<p>Du möchtest ChatGPT oder Claude nutzen, aber deine
+Home-Assistant-Oberfläche, Dashboards und normale HA-API sollen im
+Heimnetz bleiben? Erstelle dafür eine eigene HTTPS-Adresse, zum Beispiel
+<code>https://forge.example.org</code>. Nur die für HA MCP Forge
+benötigten Adressen werden an HA weitergeleitet. Alles andere wird vom
+Proxy abgewiesen. Deine interne HA-Adresse bleibt unverändert.</p>
+<h3 id="beispiel-mit-nginx-proxy-manager-npm">Beispiel mit Nginx Proxy
+Manager (NPM)</h3>
+<ol type="1">
+<li>Lege eine eigene Subdomain an und lasse sie auf deinen
+Internetanschluss bzw. Reverse-Proxy zeigen. Öffne am Router nur die
+notwendige HTTPS-Verbindung zum Proxy, nicht den HA-, LAN- oder
+Loopback-Port.</li>
+<li>Richte in NPM einen <strong>neuen Proxy Host</strong> für diese
+Subdomain ein. Als Ziel gibst du die interne Adresse und den
+tatsächlichen Port von Home Assistant ein. Richte für die Subdomain ein
+gültiges Zertifikat ein, über eine <strong>DNS Challenge</strong> oder
+ein separat erneuertes Zertifikat. HTTP-Challenges können durch die
+folgende Pfadsperre nicht mehr funktionieren. Aktiviere <strong>Force
+SSL</strong>. Richte keine Custom Locations ein.</li>
+<li>Öffne den Reiter <strong>Advanced / Erweitert</strong> dieses Proxy
+Hosts und füge exakt Folgendes ein:</li>
+</ol>
+<pre class="nginx"><code>if ($request_uri !~ &quot;^(/api/ha_mcp_forge/(mcp|oauth/(register|authorize|token)|connection-check)|/[.]well-known/oauth-protected-resource/api/ha_mcp_forge/mcp|/[.]well-known/oauth-authorization-server/api/ha_mcp_forge)([?].*)?$&quot;) {
+    return 404;
+}</code></pre>
+<ol start="4" type="1">
+<li>Speichere. Die Ausnahme umfasst nur HA MCP Forge-Anfragen, die
+Anmeldung und den Verbindungstest. Die Startseite und die normale HA-API
+werden nicht weitergeleitet. Richte auf dieser Subdomain keine
+zusätzliche Basic-Auth-Anmeldung oder URL-Umschreibung ein.</li>
+<li>Stelle sicher, dass HA den Reverse-Proxy als vertrauenswürdig kennt
+(<a
+href="https://www.home-assistant.io/integrations/http/#reverse-proxies">Home
+Assistant: Reverse Proxies</a>). Der Proxy muss die tatsächliche
+Client-IP weitergeben. Gib niemals pauschal fremde IP-Adressen als
+vertrauenswürdige Proxys frei.</li>
+<li>In Home Assistant öffnest du <strong>HA MCP Forge → Einrichtung →
+Verbindungsparameter ändern</strong> und trägst die neue HTTPS-Adresse
+ein. Du musst dafür die allgemeine externe Home-Assistant-Adresse nicht
+ändern. Falls du einen bestehenden HA MCP Forge-Zugang auf die neue
+Adresse umstellst, muss er neu verbunden werden. Gib den externen Zugang
+in HA MCP Forge erst frei, nachdem du geprüft hast, dass die
+Einschränkung funktioniert.</li>
+</ol>
+<h3 id="vor-der-freigabe-prüfen">Vor der Freigabe prüfen</h3>
+<p>Öffne die Adresse mit einem Browser außerhalb deines Heimnetzes, zum
+Beispiel am Handy bei ausgeschaltetem WLAN:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Adresse (Beispiel)</th>
+<th>Erwartung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>https://forge.example.org/</code></td>
+<td>404, keine Home-Assistant-Anmeldung</td>
+</tr>
+<tr class="even">
+<td><code>https://forge.example.org/ha-mcp-forge</code></td>
+<td>404, keine HA MCP Forge-Verwaltung</td>
+</tr>
+<tr class="odd">
+<td><code>https://forge.example.org/api/states</code></td>
+<td>404, keine normale HA-API</td>
+</tr>
+<tr class="even">
+<td><code>https://forge.example.org/api/websocket</code></td>
+<td>404, kein normaler HA-WebSocket</td>
+</tr>
+</tbody>
+</table>
+<p>Führe anschließend in HA MCP Forge <strong>HTTPS-Verbindung
+testen</strong> aus. Wenn alle gesperrten Adressen tatsächlich 404
+liefern und der HA MCP Forge-Verbindungstest erfolgreich ist, aktiviere
+den externen Zugang und richte den KI-Assistenten ein. Falls der Test
+aus dem Heimnetz fehlschlägt, prüfe die Erreichbarkeit von außen, bevor
+du Änderungen vornimmst.</p>
+<p>Das Beispiel verwendet die <a
+href="https://nginxproxymanager.com/advanced-config/">NPM-Konfiguration</a>
+und die <a
+href="https://nginx.org/en/docs/http/ngx_http_rewrite_module.html">NGINX-Pfadprüfung</a>.
+Die vollständige Liste der erlaubten HA MCP Forge-Endpunkte findest du
+<a href="connections-de.html">hier</a>.</p>
+<h2 id="myfritz-und-dyndns">MyFRITZ und DynDNS</h2>
+<p>MyFRITZ oder DynDNS liefert einen Namen, über den dein Anschluss
+gefunden werden kann. <strong>Der Name allein verschlüsselt den Zugriff
+nicht und macht Home Assistant auch noch nicht erreichbar.</strong></p>
+<ol type="1">
+<li>Prüfe in deiner FRITZ!Box, ob dein Anschluss aus dem Internet
+erreichbar ist (öffentliches IPv4 oder passendes IPv6). Ein gemeinsam
+genutzter Anschluss mit CG-NAT kann eine direkte eingehende Verbindung
+verhindern.</li>
+<li>Nutze den MyFRITZ- oder DynDNS-Namen für einen sicheren HTTPS-Zugang
+zu Home Assistant mit einem für genau diesen Hostnamen gültigen
+Zertifikat. Dazu kann ein Reverse-Proxy wie NPM dienen; alternativ nutze
+eine vorhandene sichere HA-HTTPS-Konfiguration. Der HTTPS-Port von HA
+muss von einem über das Internet betriebenen KI-Client erreichbar
+sein.</li>
+<li>Trage die externe HTTPS-Adresse in Home Assistant unter
+Einstellungen → System → Netzwerk ein und prüfe die angezeigte
+MCP-Adresse in HA MCP Forge.</li>
+<li>Führe die <a href="#verbindung-prüfen">Verbindungsprüfung</a>
+durch.</li>
+</ol>
+<p>Veröffentliche nicht die FRITZ!Box-Verwaltung oder den
+unverschlüsselten HA-Port für die KI. Falls der Anschluss keine
+geeignete eingehende Verbindung ermöglicht, wähle eine sichere
+alternative Fernverbindung, etwa Home Assistant Link. Ein eigener Proxy
+ist nicht die einzige mögliche Lösung.</p>
+<h2 id="home-assistant-link-nabu-casa">Home Assistant Link (Nabu
+Casa)</h2>
+<p>Home Assistant Link (früher Home Assistant Cloud) stellt eine
+verschlüsselte Remote-Adresse für Home Assistant bereit. <a
+href="https://support.nabucasa.com/hc/en-us/articles/26469707849629-About-Home-Assistant-remote-access">Fernzugriff
+von Home Assistant Link</a>.</p>
+<ol type="1">
+<li>Aktiviere den Fernzugriff in deiner
+Home-Assistant-Link-Verwaltung.</li>
+<li>Prüfe unter Einstellungen → System → Netzwerk, dass die externe
+Adresse der Link-Verbindung genutzt wird.</li>
+<li>Öffne HA MCP Forge → Einrichtung und kontrolliere, ob die angezeigte
+HTTPS-MCP-Adresse auf dieser Adresse basiert.</li>
+<li>Prüfe die MCP-/OAuth-Erkennung von außen und führe eine vollständige
+Anmeldung im gewählten KI-Assistenten durch.</li>
+</ol>
+<div class="important">
+<div class="title">
+<p>Important</p>
+</div>
+<p>Die vollständige Verbindung von HA MCP Forge über den echten
+Home-Assistant-Link-Dienst ist noch nicht praktisch abgenommen. Diese
+Schritte beschreiben den vorgesehenen Prüfweg, keine bestätigte
+Kompatibilitätszusage. Falls die Metadaten oder Anmeldung nicht
+funktionieren, nutze eine bereits geprüfte HTTPS-Verbindung. Ändere
+nicht die Sicherheitseinstellungen, um eine fehlende Route zu
+umgehen.</p>
+</div>
+<h2 id="verbindung-prüfen">Verbindung prüfen</h2>
+<ul>
+<li><p>Unter Einrichtung → <strong>HTTPS-Verbindung testen</strong>
+lässt sich bei gesperrtem MCP-Zugang eine kurzlebige Probe zur eigenen
+Installation ausführen. Die Probe ändert die Freigabe nicht. Split-DNS
+oder fehlendes NAT-Loopback können den Test von HA aus verhindern; prüfe
+zusätzlich aus Sicht des tatsächlichen KI-Clients.</p></li>
+<li><p>Der angezeigte MCP-Endpunkt sollte beispielsweise
+<code>https://ha.example.org/api/ha_mcp_forge/mcp</code>
+lauten.</p></li>
+<li><p>Prüfe mit dem KI-Client, ob der HTTPS-Host und die
+OAuth-Metadaten erreicht werden. Bei einer nicht angemeldeten
+MCP-Anfrage ist eine Authentifizierungsaufforderung normal. Eine
+HTML-404-Seite, ein fremder Anmeldedialog oder ein ungültiges Zertifikat
+dagegen sind kein erfolgreicher MCP-Zugriff.</p></li>
+<li><p>Verwende den vollen MCP-Pfad aus dem Bereich Einrichtung, nicht
+nur die HA-Startseite und nicht die Adresse des
+Verwaltungsbereichs.</p></li>
+<li><p>Sind mehrere KI-Clients verbunden, benenne sie eindeutig; die
+Server-ID verhindert versehentliche Aufrufe einer anderen
+Instanz.</p></li>
+</ul>
+<p>Weiter: <a href="clients/index.html">KI-Assistent verbinden</a> · <a
+href="connections-de.html">Verbindungen und Endpunkte</a></p>
+</article></main>
+<footer>HA MCP Forge · <a href="installation.html">Installation</a> · <a href="betrieb.html">Verwaltung</a> · <a href="../CONTRIBUTING.html">Mitwirken</a></footer></body></html>

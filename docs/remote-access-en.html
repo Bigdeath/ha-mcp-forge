@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote access | HA MCP Forge (EN)</title>
+<meta name="description" content="Choose an HTTPS address and set up remote access to HA MCP Forge while keeping the Home Assistant interface private.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/remote-access-en.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/remote-access-de.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/remote-access-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/remote-access-de.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="README.en.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="remote-access-de.html">Deutsch</a></header>
+<main class="layout"><nav aria-label="Documentation"><span class="group">Documentation</span><a href="README.en.html">Home</a><a href="forge-user-guide-en.html">Setup &amp; usage</a><a href="remote-access-en.html" aria-current="page">Remote access</a><a href="clients/chatgpt-en.html">ChatGPT</a><a href="clients/claude-en.html">Claude</a><a href="connections-en.html">Connections</a><a href="security-en.html">Security</a><a href="api-en.html">Interface reference</a><a href="host-extension-en.html">Optional features</a></nav><article><h1 id="connecting-ha-mcp-forge-choose-your-network-address">Connecting
+HA MCP Forge: Choose your network address</h1>
+<p><a href="remote-access-de.html">Deutsch</a> · <a
+href="README.en.html">Home</a></p>
+<p>Start with your existing Home Assistant setup. Copy the actual MCP
+URL from <strong>HA MCP Forge → Setup</strong>. All URLs in this guide
+are examples.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Your situation</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>My AI runs at home.</td>
+<td><a href="#on-your-home-network">On your home network</a></td>
+</tr>
+<tr class="even">
+<td>I want to expose <strong>only HA MCP Forge</strong>, not Home
+Assistant.</td>
+<td><a href="#expose-only-ha-mcp-forge">Expose only HA MCP
+Forge</a></td>
+</tr>
+<tr class="odd">
+<td>I use HTTPS through a reverse proxy.</td>
+<td><a href="#nginx-proxy-manager">Nginx Proxy Manager</a></td>
+</tr>
+<tr class="even">
+<td>I have a FRITZ!Box with MyFRITZ or dynamic DNS.</td>
+<td><a href="#myfritz-and-dynamic-dns">MyFRITZ and dynamic DNS</a></td>
+</tr>
+<tr class="odd">
+<td>I use Home Assistant Link.</td>
+<td><a href="#home-assistant-link-nabu-casa">Home Assistant
+Link</a></td>
+</tr>
+</tbody>
+</table>
+<p>Cloud AI assistants run outside your home network. Local hostnames
+and private IP addresses are therefore insufficient. Use a reachable
+HTTPS endpoint with a valid certificate; do not expose an unencrypted
+MCP endpoint to the internet.</p>
+<h2 id="on-your-home-network">On your home network</h2>
+<ol type="1">
+<li>Open HA MCP Forge → Setup and inspect the available address. Prefer
+trusted HTTPS reachable by your local client.</li>
+<li>If your local client supports HTTP only, explicitly enable LAN
+access in Settings, choose the internal bind address and allowed private
+subnet, and use the separate LAN key for Bearer authentication. Your
+client must support this authentication.</li>
+<li>A client on the same Home Assistant network environment may use the
+displayed authenticated loopback address instead.</li>
+<li>Ask your AI to read a device or entity state.</li>
+</ol>
+<p>Never forward the LAN or loopback port through your router.</p>
+<h2 id="nginx-proxy-manager">Nginx Proxy Manager</h2>
+<p>If your Home Assistant HTTPS connection already works through Nginx
+Proxy Manager (NPM), use it for HA MCP Forge.</p>
+<p>For a new setup:</p>
+<ol type="1">
+<li>Ensure your domain name resolves to your reachable internet
+connection.</li>
+<li>Open NPM → Proxy Hosts → Add Proxy Host. Enter the domain name and
+your actual internal Home Assistant hostname and port (by default 80 on
+new Home Assistant OS installations since 2026.8, typically 8123 on Home
+Assistant Container), using the correct HTTP or HTTPS scheme.</li>
+<li>Enable WebSocket support for Home Assistant. In SSL settings, use a
+certificate valid for the domain name and redirect HTTP to HTTPS.</li>
+<li>Configure the external HTTPS URL in Home Assistant under Settings →
+System → Network. Trust only your actual reverse proxy address,
+following the <a
+href="https://www.home-assistant.io/integrations/http/#reverse-proxies">HA
+HTTP documentation</a>.</li>
+<li>Preserve the MCP and OAuth paths under
+<code>/api/ha_mcp_forge/</code> and their <code>/.well-known/</code>
+discovery paths. Do not rewrite these paths or add an incompatible HTTP
+Basic authentication gate.</li>
+<li><a href="#check-the-connection">Verify your MCP URL</a>, enable
+external access in HA MCP Forge, and connect your AI.</li>
+</ol>
+<p>A reverse proxy does not replace authentication. For a first remote
+setup, follow the <a
+href="https://www.home-assistant.io/docs/configuration/remote/">Home
+Assistant remote access guide</a> and limit router exposure to the
+necessary HTTPS connection.</p>
+<h2 id="expose-only-ha-mcp-forge">Expose only HA MCP Forge</h2>
+<p>If you want to use ChatGPT or Claude but keep your Home Assistant
+interface, dashboards and general API private, use a dedicated HTTPS
+hostname such as <code>https://forge.example.org</code>. Forward only
+the routes HA MCP Forge needs; the proxy denies everything else. Your
+internal HA address remains unchanged.</p>
+<h3 id="example-with-nginx-proxy-manager-npm">Example with Nginx Proxy
+Manager (NPM)</h3>
+<ol type="1">
+<li>Create a dedicated subdomain pointing to your reachable connection
+or reverse proxy. Forward only the necessary HTTPS connection to the
+proxy, not the HA, LAN or loopback ports.</li>
+<li>Create a <strong>new Proxy Host</strong> in NPM for this subdomain,
+pointing to your actual internal Home Assistant hostname and port. Set
+up a valid certificate, using a <strong>DNS Challenge</strong> or a
+separately renewed certificate. HTTP challenges can no longer work with
+the path restriction below. Enable <strong>Force SSL</strong>. Do not
+configure Custom Locations.</li>
+<li>Open this proxy host's <strong>Advanced</strong> tab and paste the
+following exactly:</li>
+</ol>
+<pre class="nginx"><code>if ($request_uri !~ &quot;^(/api/ha_mcp_forge/(mcp|oauth/(register|authorize|token)|connection-check)|/[.]well-known/oauth-protected-resource/api/ha_mcp_forge/mcp|/[.]well-known/oauth-authorization-server/api/ha_mcp_forge)([?].*)?$&quot;) {
+    return 404;
+}</code></pre>
+<ol start="4" type="1">
+<li>Save the settings. Only HA MCP Forge requests, sign-in and the
+connection check are allowed. The HA home page and normal HA API are not
+forwarded. Do not add Basic Auth or URL rewriting to this hostname.</li>
+<li>Make sure Home Assistant trusts only your actual reverse proxy (<a
+href="https://www.home-assistant.io/integrations/http/#reverse-proxies">Home
+Assistant: Reverse Proxies</a>), and that the proxy forwards the real
+client IP.</li>
+<li>Open <strong>HA MCP Forge → Setup → Change connection
+settings</strong> and enter the new HTTPS hostname. The general Home
+Assistant external URL does not need to change. Reconnect any existing
+HA MCP Forge access that is moved to the new address. Keep external
+access locked until you verify the restrictions.</li>
+</ol>
+<h3 id="verify-before-enabling-access">Verify before enabling
+access</h3>
+<p>Use a browser outside your home network, for example your phone with
+Wi-Fi turned off:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Example address</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>https://forge.example.org/</code></td>
+<td>404, no HA login</td>
+</tr>
+<tr class="even">
+<td><code>https://forge.example.org/ha-mcp-forge</code></td>
+<td>404, no HA MCP Forge administration</td>
+</tr>
+<tr class="odd">
+<td><code>https://forge.example.org/api/states</code></td>
+<td>404, no normal HA API</td>
+</tr>
+<tr class="even">
+<td><code>https://forge.example.org/api/websocket</code></td>
+<td>404, no normal HA WebSocket</td>
+</tr>
+</tbody>
+</table>
+<p>Then select <strong>Test HTTPS connection</strong> in HA MCP Forge.
+When every blocked address returns 404 and the HA MCP Forge connection
+check succeeds, enable external access and connect your AI assistant. If
+the check fails from within your home network, verify reachability from
+outside first.</p>
+<p>This example uses <a
+href="https://nginxproxymanager.com/advanced-config/">NPM
+configuration</a> and the <a
+href="https://nginx.org/en/docs/http/ngx_http_rewrite_module.html">NGINX
+path check</a>. The exact allowed endpoints are listed in the <a
+href="connections-en.html">connection reference</a>.</p>
+<h2 id="myfritz-and-dynamic-dns">MyFRITZ and dynamic DNS</h2>
+<p>MyFRITZ or dynamic DNS provides a name for your internet connection.
+It does not by itself enable or encrypt Home Assistant access.</p>
+<ol type="1">
+<li>Check that the router has suitable internet reachability (public
+IPv4 or compatible IPv6). CG-NAT can prevent direct inbound
+connections.</li>
+<li>Set up secure HTTPS access to Home Assistant with a certificate
+valid for the exact MyFRITZ or other dynamic hostname. NPM is one
+option; an existing secure HTTPS configuration also works if reachable
+by the AI client.</li>
+<li>Configure that external HTTPS URL in Home Assistant under Settings →
+System → Network. Check the resulting MCP address in HA MCP Forge.</li>
+<li><a href="#check-the-connection">Verify the connection</a>.</li>
+</ol>
+<p>Do not expose the FRITZ!Box administration UI or an unencrypted HA
+port to your AI. If inbound connections are unavailable, consider a
+secure remote access option such as Home Assistant Link.</p>
+<h2 id="home-assistant-link-nabu-casa">Home Assistant Link (Nabu
+Casa)</h2>
+<p>Home Assistant Link (formerly Home Assistant Cloud) gives Home
+Assistant an encrypted remote URL. See the <a
+href="https://support.nabucasa.com/hc/en-us/articles/26469707849629-About-Home-Assistant-remote-access">official
+remote access explanation</a>.</p>
+<ol type="1">
+<li>Enable remote access in Home Assistant Link.</li>
+<li>In Settings → System → Network, check that the external URL uses the
+Link connection.</li>
+<li>Open HA MCP Forge → Setup. Check that the displayed HTTPS MCP URL
+uses this address.</li>
+<li>Check remote MCP and OAuth discovery and complete sign-in from the
+AI assistant.</li>
+</ol>
+<div class="important">
+<div class="title">
+<p>Important</p>
+</div>
+<p>End-to-end compatibility between HA MCP Forge and the actual Home
+Assistant Link service has not yet been verified. This is the intended
+test procedure, not a confirmed compatibility promise. If discovery or
+sign-in fails, use a verified HTTPS connection rather than weakening
+security settings.</p>
+</div>
+<h2 id="check-the-connection">Check the connection</h2>
+<ul>
+<li><p>Select <strong>Test HTTPS connection</strong> in Setup. A
+short-lived challenge verifies the route to this installation while
+external MCP access remains locked. Split DNS or lack of NAT loopback
+may prevent the check from HA; also verify from the actual AI
+client.</p></li>
+<li><p>The MCP endpoint should look like
+<code>https://ha.example.org/api/ha_mcp_forge/mcp</code> when using the
+integration.</p></li>
+<li><p>Check that the client reaches the HTTPS host and OAuth metadata.
+An unauthenticated MCP request may ask you to authenticate. An HTML 404
+page, unrelated login page, or invalid certificate indicates a
+connection problem.</p></li>
+<li><p>Copy the complete MCP path from Setup, not the Home Assistant
+home page or the administration panel address.</p></li>
+<li><p>Name each AI connection clearly. Use the server ID to prevent
+accidental calls to a different instance.</p></li>
+</ul>
+<p>Next: <a href="clients/index-en.html">Connect your AI assistant</a> ·
+<a href="connections-en.html">Connections and endpoints</a></p>
+</article></main>
+<footer>HA MCP Forge · <a href="site/compatibility-en.html">Compatibility</a> · <a href="site/changes-en.html">Release notes</a></footer></body></html>

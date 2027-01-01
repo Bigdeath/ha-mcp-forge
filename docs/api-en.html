@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface reference | HA MCP Forge (EN)</title>
+<meta name="description" content="Technical reference for MCP connections, authentication, tools and responses in HA MCP Forge.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/api-en.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/api.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/api-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/api.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="README.en.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="api.html">Deutsch</a></header>
+<main class="layout"><nav aria-label="Documentation"><span class="group">Documentation</span><a href="README.en.html">Home</a><a href="forge-user-guide-en.html">Setup &amp; usage</a><a href="remote-access-en.html">Remote access</a><a href="clients/chatgpt-en.html">ChatGPT</a><a href="clients/claude-en.html">Claude</a><a href="connections-en.html">Connections</a><a href="security-en.html">Security</a><a href="api-en.html" aria-current="page">Interface reference</a><a href="host-extension-en.html">Optional features</a></nav><article><h1 id="ha-mcp-forge--interface-reference">HA MCP Forge – Interface
+reference</h1>
+<p><a href="README.en.html">Home</a> · <a
+href="connections-en.html">Connections and endpoints</a> · <a
+href="api.html">Deutsch</a></p>
+<p>HA MCP Forge provides a separate Streamable HTTP MCP interface.
+Discover tool names, parameters, permissions and response formats from
+the running instance rather than assuming integrations are
+installed.</p>
+<h2 id="connection-and-changes">Connection and changes</h2>
+<p>The MCP address and exact server ID appear under
+<strong>Setup</strong>. OAuth clients discover the endpoints
+automatically; local clients use their configured authenticated
+connection. All calls are bound to the exact server ID. Configured
+permissions and local approvals govern writes.</p>
+<p>Read tools support filters, projections, batches and continuation of
+larger results. Keep filters unchanged when using a cursor. Continuing a
+write response does not repeat the write. Review precise plans, affected
+targets and consequences before approving critical operations. Do not
+retry an uncertain operation blindly; review the local journal. See <a
+href="security-en.html">Security</a>.</p>
+<h2 id="automations-scripts-and-scenes">Automations, scripts and
+scenes</h2>
+<ol type="1">
+<li>Use <code>ha_read_batch</code> → <code>integration</code> →
+<code>@config_plan</code> in the relevant domain
+(<code>automation</code>, <code>script</code>, <code>scene</code>) with
+<code>action</code>, <code>config_key</code> (or an existing
+<code>entity_id</code>), and the complete <code>config</code> for
+creation or update.</li>
+<li>Review the plan. For ordinary creation/update, pass the returned
+<code>compact_apply_payload</code> unchanged as <code>payload</code> to
+<code>ha_integration</code> → <code>@config_apply</code>, with
+<code>confirm_write=true</code> and a unique <code>operation_id</code>.
+It contains only the plan hash; the temporary plan is scoped to the same
+authenticated connection and server.</li>
+<li>Delete, run and protected condition review require the full
+<code>apply_payload</code>, including action, target and review flag
+where applicable. If values are redacted, repeat original plan
+parameters plus the hash. Existing approvals still apply.</li>
+<li>For HTTP 409, preview again: the compact plan may expire, be
+consumed or become stale. Full calls remain compatible. Inspect the
+journal for uncertain outcomes instead of blindly retrying.</li>
+</ol>
+<h2 id="migrate-existing-frontend-module-urls">Migrate existing frontend
+module URLs</h2>
+<p>Use <code>ha_read_batch</code> → <code>integration</code>,
+<code>domain=frontend_modules</code>, <code>command=@modules</code> to
+inspect the existing local <code>frontend.extra_module_url</code> list.
+<code>@module_plan</code> takes <code>old_url</code> and
+<code>new_url</code>. Only an existing module URL may migrate to an
+already installed local JavaScript file in the same directory if the old
+asset is missing or only its URL alias changes. Review the exact plan
+including the file checksum. Use <code>ha_integration</code> →
+<code>@module_apply</code> with the same URLs, <code>plan_hash</code>,
+<code>confirm_third_party_code=true</code> and
+<code>confirm_write=true</code> only after explicit consent to activate
+the module and the applicable local security approval. Configuration
+validation, backup, readback and rollback are included. HA is not
+restarted automatically. This does not allow arbitrary system YAML
+edits, module installation or downloads.</p>
+<h2 id="dashboard-captures">Dashboard captures</h2>
+<p><code>ha_image_read</code> with <code>operation=inventory</code>
+lists locally approved capture targets and user perspectives.
+<code>dashboard_render</code> captures an approved dashboard. Optional
+fields: <code>view</code>, <code>profile_id</code>, <code>width</code>
+and <code>height</code>, <code>quality</code> (<code>compact</code>,
+<code>standard</code>, <code>detail</code>),
+<code>include_sidebar</code> when separately approved, and
+<code>scroll_y</code>. Request the next image section using
+<code>next_scroll_y</code> when returned. For profiles set to Ask, the
+first request returns an approval and <code>capture_request_id</code>.
+Retry the identical request with that ID after local approval. Consent
+is consumed once, even if capture fails. A user perspective is a bounded
+rendering projection rather than a personal token or general
+administrator access. If content is still loading at capture time, the
+result includes <code>capture_status: partial</code> and the detected
+loading indicators. Do not treat it as a complete capture. Pending or
+failed history requests may include cards outside the visible
+viewport.</p>
+<p>The updated rendering service optionally returns aggregate history
+diagnostics (<code>history_requests</code>, <code>history_failed</code>,
+<code>history_pending</code>), blocked command types
+(<code>blocked_command_types</code>), capture duration
+(<code>capture_elapsed_ms</code>) and sampled renderer cgroup memory
+peaks in MiB (<code>sampled_peak_current_mib</code>,
+<code>sampled_peak_working_set_mib</code>,
+<code>sampled_peak_anon_mib</code>). These contain no request contents
+or credentials and do not guarantee complete graphs. Sampled peaks are
+lower bounds; card write requests remain blocked.</p>
+<p>Additional optional capture diagnostics:
+<code>history_upstream_requests</code> counts dispatched reads before
+HTTP coalescing, <code>history_peak_inflight</code> concurrent initial
+history reads (three maximum), <code>history_queued</code> queued reads,
+<code>history_deduplicated</code> coalesced identical finite requests,
+including <code>history_http_coalesced</code> via the private HTTP
+relay. <code>renderer_cpu_time_ms</code>,
+<code>renderer_cpu_avg_millicores</code> and
+<code>renderer_cpu_peak_millicores</code> refer only to the renderer
+cgroup, not HA Core or the host (1000 millicores is one CPU core).</p>
+<h2 id="configuration-subentries">Configuration subentries</h2>
+<p>A HA configuration entry can contain multiple subentries. Discover
+the exact parent <code>entry_id</code> first. Use
+<code>ha_read_batch</code> with <code>type=integration</code>,
+<code>domain=config_subentries</code>, <code>command=@subentries</code>
+and <code>payload={"entry_id":"…","limit":50,"offset":0}</code> to list
+only subentry identifiers, types and titles, without credentials or
+internal unique IDs. To rename one, use <code>@subentry_plan</code> with
+<code>entry_id</code>, <code>subentry_id</code> and <code>title</code>;
+then call <code>ha_integration</code> with <code>@subentry_apply</code>,
+the same fields, the returned <code>plan_hash</code> and
+<code>confirm_write=true</code>. Review again if the plan changes.
+Creation, reconfiguration and deletion remain in the HA interface.</p>
+<h2 id="compact-analyses">Compact analyses</h2>
+<p>Use <code>ha_read_batch</code> with <code>type=state_query</code> to
+filter and aggregate data locally. For example, count battery entities,
+get their minimum and average per room in one query:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;state_query&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;domain&quot;</span><span class="fu">:</span> <span class="st">&quot;sensor&quot;</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;where&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;field&quot;</span><span class="fu">:</span> <span class="st">&quot;attributes.device_class&quot;</span><span class="fu">,</span> <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;eq&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="st">&quot;battery&quot;</span><span class="fu">}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;aggregates&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;count&quot;</span><span class="fu">,</span> <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;count&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;min&quot;</span><span class="fu">,</span> <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;min&quot;</span><span class="fu">,</span> <span class="dt">&quot;field&quot;</span><span class="fu">:</span> <span class="st">&quot;state&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;average&quot;</span><span class="fu">,</span> <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;avg&quot;</span><span class="fu">,</span> <span class="dt">&quot;field&quot;</span><span class="fu">:</span> <span class="st">&quot;state&quot;</span><span class="fu">}</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;group_by&quot;</span><span class="fu">:</span> <span class="st">&quot;area_name&quot;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Up to six named aggregates in one pass. Count includes all matching
+entities; other metrics report excluded non-numeric values. Use either
+<code>aggregate</code> for one metric or <code>aggregates</code> for
+several, not both. No arbitrary Python execution.</p>
+<h2 id="diagnostics">Diagnostics</h2>
+<p>Use a <code>ha_read_batch</code> integration read with
+<code>domain=forge_diagnostics</code>, the exact command and payload.
+The following commands are read-only:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@mqtt_device</code></td>
+<td>Exact HA device ID, message counts and last timestamp/QoS metadata
+per MQTT entity. <code>include_topics=true</code> includes bounded topic
+names, never payloads.</td>
+</tr>
+<tr class="even">
+<td><code>@bluetooth_scanners</code></td>
+<td>Active scanner type, scanning mode and connectability inside the HA
+integration. No advertisement data.</td>
+</tr>
+<tr class="odd">
+<td><code>@cloud_status</code></td>
+<td>Home Assistant Link connection state without account details,
+domain, certificates or preferences.</td>
+</tr>
+<tr class="even">
+<td><code>@assist_devices</code></td>
+<td>Assist devices and their pipeline entities.</td>
+</tr>
+<tr class="odd">
+<td><code>@assist_runs</code></td>
+<td>Recent recorded runs for an exact <code>pipeline_id</code>.</td>
+</tr>
+<tr class="even">
+<td><code>@assist_run</code></td>
+<td>Stages and error codes for exact <code>pipeline_id</code> and
+<code>run_id</code>, without transcripts or audio.</td>
+</tr>
+</tbody>
+</table>
+<p>Unavailable integrations report their actual status. Lists generally
+support <code>limit</code> and <code>offset</code> (default 20, maximum
+100). No device control, publication, new recording or
+subscriptions.</p>
+<h2 id="optional-services">Optional services</h2>
+<ul>
+<li><code>ha_z2m_logs</code>: <code>source=auto</code> prefers received
+MQTT messages; <code>live</code> reads recent memory;
+<code>history</code> reads a log file or verified Supervisor app. Live
+uses reception timestamps, defaults to 25 messages, exposes topic and
+receive counters, and is not complete history. No messages does not
+prove a fault.</li>
+<li><code>ha_nodered_read</code>: <code>operation=list</code> defaults
+to 100 nodes; use <code>query</code>, exact <code>flow_id</code>,
+<code>offset</code>, <code>limit</code>. <code>context_status</code>
+reads context storage. <code>runtime_logs</code> requires a configured
+source; <code>null</code> timestamp denotes unverified time.</li>
+<li><code>ha_nodered_read</code>: <code>operation=alexa_devices</code>
+requests one asynchronous provider refresh on the first page. Filter by
+device name or ID with <code>query</code>; use <code>limit</code> and
+<code>offset</code>. Continue with <code>next_offset</code> and
+<code>expected_rev=inventory_revision</code> (same filter), reading the
+existing cache without another refresh. A changed revision requires a
+new first page. Devices not assigned to a flow are included; cache
+freshness is not guaranteed.</li>
+<li><code>ha_nodered</code>: <code>operation=context_persistent</code>,
+exact <code>context_source</code>, <code>context_store</code> and
+<code>expected_rev</code> from context status with explicit
+confirmation, configured write rights and the applicable update policy.
+Only an existing persistent store; no general context-value access or
+automatic retries.</li>
+</ul>
+<p>Command discovery reads registered WebSocket command names and field
+metadata inside Home Assistant without executing commands. Automatic
+Zigbee2MQTT log selection checks the history source when the live window
+contains no entry matching the filters.</p>
+<p>Independent Recorder history imports can use
+<code>ha_write_batch</code> after previewing each exact source/target
+pair. Each child retains its confirmed hash and backup reference. Use
+reasonably sized batches; approval binds the complete sequence.
+Duplicate destinations are rejected and an uncertain result stops
+further writes. A Recorder clear timeout is checked against exact
+metadata without repeating the deletion.</p>
+</article></main>
+<footer>HA MCP Forge · <a href="site/compatibility-en.html">Compatibility</a> · <a href="site/changes-en.html">Release notes</a></footer></body></html>

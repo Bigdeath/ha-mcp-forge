@@ -1,0 +1,96 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7fafc; --paper: #fff; --text: #152430; --muted: #526977;
+  --line: #dce5eb; --accent: #096f8a; --soft: #dff4f7;
+  font: 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e1720; --paper: #15232e; --text: #e5eef5; --muted: #9eb4c3;
+    --line: #304653; --accent: #76d9ed; --soft: #173c48; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-underline-offset: .15em; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem;
+  padding: .8rem clamp(1rem, 3vw, 2.5rem); background: var(--paper); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: .75rem; text-decoration: none; font-weight: 750; color: var(--text); }
+.brand img { width: 42px; height: 42px; }
+.language { font-size: .92rem; color: var(--muted); white-space: nowrap; }
+.layout { display: grid; grid-template-columns: minmax(205px, 250px) minmax(0, 900px); margin: 0 auto; max-width: 1240px; gap: clamp(1rem, 3vw, 3rem); padding: 1.6rem 1.3rem 3rem; }
+nav { align-self: start; position: sticky; top: 1rem; padding: 1rem .7rem; }
+nav a { display: block; padding: .47rem .75rem; border-radius: .45rem; color: var(--muted); text-decoration: none; }
+nav a[aria-current=page] { background: var(--soft); color: var(--accent); font-weight: 700; }
+nav a:hover, nav a:focus-visible { background: var(--soft); }
+nav .group { display: block; font-size: .78rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; margin: .9rem .75rem .4rem; color: var(--muted); }
+article { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1.05rem, 3vw, 2.65rem); }
+h1,h2,h3 { line-height: 1.25; letter-spacing: -.025em; }
+h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+h2 { margin-top: 2rem; padding-bottom: .35rem; border-bottom: 1px solid var(--line); font-size: 1.42rem; }
+h3 { margin-top: 1.5rem; font-size: 1.18rem; }
+article img { max-width: 100%; height: auto; }
+article img[align=right] { margin: .4rem 0 1rem 1.5rem; width: min(250px, 40%); }
+article table { display: block; overflow-x: auto; border-collapse: collapse; width: 100%; }
+td,th { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .65rem .75rem; min-width: 9rem; }
+th { background: var(--soft); }
+code { font: .9em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+pre { background: var(--bg); border: 1px solid var(--line); border-radius: .55rem; padding: .8rem; overflow-x: auto; white-space: pre; }
+pre code { overflow-wrap: normal; }
+blockquote,details { padding: .7rem 1rem; margin: 1rem 0; background: var(--bg); border: 1px solid var(--line); border-radius: .55rem; }
+summary { cursor: pointer; font-weight: 650; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 1.3rem 0; }
+footer { text-align: center; font-size: .85rem; color: var(--muted); margin: 1rem 0 2rem; }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; gap: .5rem; padding: .8rem; }
+  nav { position: static; display: flex; flex-wrap: wrap; padding: 0; gap: .2rem; }
+  nav .group { display: none; }
+  nav a { padding: .4rem .55rem; font-size: .85rem; }
+  article { border-radius: .7rem; }
+  article img[align=right] { float: none; width: auto; max-width: 60%; display: block; margin: 1rem auto; }
+  header { gap: .5rem; }
+  .brand { font-size: .9rem; }
+  .brand img { width: 34px; height: 34px; }
+}
+
+/* Product landing: warm copper and cool steel, independent from HA UI. */
+.forge-hero {
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);
+  gap:1.6rem;align-items:center;padding:clamp(1.2rem,4vw,2.4rem);
+  margin:0 0 1.5rem;border-radius:1.2rem;border:1px solid #875a3f;
+  background:linear-gradient(130deg,#17232c,#233744 64%,#3b2b24);color:#f9f4ed;
+}
+.forge-hero h1{font-size:clamp(2rem,4.2vw,3.35rem);margin:.55rem 0 1rem;line-height:1.09;letter-spacing:-.045em}
+.forge-hero p{color:#d7e3e5}
+.forge-hero .eyebrow{font-size:.77rem;letter-spacing:.13em;color:#ffc18c;font-weight:800}
+.forge-hero img{width:100%;height:auto;max-height:300px;object-fit:contain;filter:drop-shadow(0 10px 24px #090e1480)}
+.cta{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin-top:1.4rem}
+.cta a{padding:.68rem .95rem;text-decoration:none;color:#fce5d2;border:1px solid #af8871;border-radius:.65rem;font-weight:650}
+.cta a.primary{background:#ffbf87;color:#291a11;border-color:#ffbf87}
+.forge-hero .notice-small{font-size:.78rem;color:#c5d0d5;margin-bottom:0}
+.forge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1.45rem 0 .9rem}
+.forge-grid a{display:flex;flex-direction:column;gap:.3rem;min-width:0;padding:1rem;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:.8rem;background:var(--bg)}
+.forge-grid a:hover,.forge-grid a:focus-visible{border-color:var(--accent);box-shadow:0 4px 16px #0e749014}
+.forge-grid strong{font-size:1.15rem;letter-spacing:-.02em}
+.forge-grid span{color:var(--accent);font-size:.84rem;font-weight:700}
+.forge-grid small{color:var(--muted);font-size:.78rem}
+.network-help{display:inline-block;font-size:.95rem;font-weight:650;margin-bottom:1.1rem}
+@media(max-width:600px){.forge-hero{grid-template-columns:1fr;gap:.5rem}.forge-hero img{max-height:135px}.forge-grid{grid-template-columns:1fr}.forge-grid a{padding:.85rem 1rem}}
+
+article .note,article .important { margin: 1.3rem 0; padding: 1rem 1.2rem; background: var(--soft); border-left: .3rem solid var(--accent); border-radius: .45rem; }
+article .note .title p,article .important .title p { font-weight: 720; color: var(--accent); margin: 0 0 .4rem; }
+article .note p:last-child,article .important p:last-child { margin-bottom: 0; }
+
+article { overflow-wrap: anywhere; }
+.forge-hero h1 { hyphens: auto; }
+.cta a { max-width: 100%; }
+@media (max-width: 960px) {
+  .forge-hero { grid-template-columns: 1fr; }
+  .forge-hero img { max-height: 135px; }
+  .forge-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0,1fr); }
+  nav { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  nav a { padding-block: .7rem; }
+  .forge-hero { padding: 1rem; }
+  .forge-hero h1 { font-size: clamp(1.55rem,7.5vw,2.4rem); }
+}

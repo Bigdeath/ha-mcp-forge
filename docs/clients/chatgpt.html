@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT | HA MCP Forge (DE)</title>
+<meta name="description" content="Verbinde ChatGPT über HTTPS mit HA MCP Forge und wähle in den erweiterten OAuth-Einstellungen die dynamische Clientregistrierung.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/chatgpt.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/chatgpt.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/chatgpt-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/chatgpt.html">
+<link rel="icon" href="../../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="../site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="../../index.html"><img alt="" src="../../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="chatgpt-en.html">English</a></header>
+<main class="layout"><nav aria-label="Dokumentation"><span class="group">Dokumentation</span><a href="../../index.html">Übersicht</a><a href="../forge-user-guide-de.html">Installation &amp; Bedienung</a><a href="../remote-access-de.html">Fernzugriff</a><a href="chatgpt.html" aria-current="page">ChatGPT</a><a href="claude.html">Claude</a><a href="../connections-de.html">Verbindungen</a><a href="../../SECURITY.html">Sicherheit</a><a href="../api.html">Schnittstellen</a><a href="../host-extension.html">Optionale Funktionen</a></nav><article><h1 id="chatgpt-mit-ha-mcp-forge-verbinden">ChatGPT mit HA MCP Forge
+verbinden</h1>
+<p><a href="chatgpt-en.html">English</a> · <a
+href="index.html">KI-Assistenten</a></p>
+<p>Du brauchst ein ChatGPT-Konto, für das benutzerdefinierte MCP-Server
+verfügbar sind, und eine vom ChatGPT-Dienst erreichbare HTTPS-Adresse.
+Bei fehlender Fernverbindung hilft dir die <a
+href="../remote-access-de.html">Netzwerkanleitung</a>.</p>
+<h2 id="1-in-home-assistant-vorbereiten">1. In Home Assistant
+vorbereiten</h2>
+<p>Öffne <strong>HA MCP Forge → Einrichtung → KI-Zugänge</strong>. Lege
+einen Zugang (HTTPS · OAuth, Anbieter ChatGPT) an. Kopiere die
+vollständige HTTPS-MCP-Adresse und zeige dessen individuelles
+Anmeldepasswort an. Aktiviere den externen Zugang. Behandle das Passwort
+wie ein normales Zugangspasswort.</p>
+<h2 id="2-in-chatgpt-einrichten">2. In ChatGPT einrichten</h2>
+<p>Öffne <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a>.
+Klicke auf das Plus und wähle <strong>Benutzerdefinierten MCP-Server
+hinzufügen</strong> (Add custom MCP server). Je nach Konto kann das Menü
+anders aussehen oder nicht angeboten werden.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Einstellung</th>
+<th>Was du einträgst oder auswählst</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Name</td>
+<td>HA MCP Forge – z. B. Wohnhaus</td>
+</tr>
+<tr class="even">
+<td>Beschreibung</td>
+<td>Home Assistant verwalten</td>
+</tr>
+<tr class="odd">
+<td>Verbindung</td>
+<td>Öffentliche HTTPS-Serveradresse (Public endpoint / Server URL)</td>
+</tr>
+<tr class="even">
+<td>MCP-Server-URL</td>
+<td>Den vollständigen kopierten MCP-Endpunkt, z. B.
+<code>https://ha.example.org/api/ha_mcp_forge/mcp</code></td>
+</tr>
+<tr class="odd">
+<td>Authentifizierung</td>
+<td><strong>OAuth</strong></td>
+</tr>
+<tr class="even">
+<td>Erweiterte OAuth-Einstellungen → Client-Registrierung →
+Registrierungsmethode</td>
+<td><strong>Dynamische Clientregistrierung (DCR)</strong></td>
+</tr>
+<tr class="odd">
+<td>Client-ID und Client-Secret</td>
+<td>Leer lassen, sofern die DCR-Einrichtung diese optionalen Felder
+anzeigt</td>
+</tr>
+</tbody>
+</table>
+<p>Nachdem du <strong>OAuth</strong> gewählt hast, klappe
+<strong>Erweiterte OAuth-Einstellungen</strong> auf. Rechts erscheint
+der Bereich <strong>Client-Registrierung</strong>. Kontrolliere dort die
+<strong>Registrierungsmethode</strong>: Sie muss auf <strong>Dynamische
+Clientregistrierung (DCR)</strong> stehen. Lass automatisch erkannte
+OAuth-Endpunkte unverändert. DCR bedeutet, dass ChatGPT seine eigene
+Client-ID automatisch bei HA MCP Forge registriert. Wähle nicht CIMD,
+manuelle OAuth-Clientdaten oder einen API-Schlüssel für diesen
+Verbindungsweg. HA MCP Forge bietet für diesen Ablauf DCR und PKCE an.
+Ein OpenAI Secure MCP Tunnel ist eine separate Verbindungsart und wurde
+mit HA MCP Forge noch nicht praktisch abgenommen.</p>
+<p>Lies und bestätige den Verbindungshinweis, wenn du deinem Server
+vertraust, und klicke auf <strong>Als Plugin erstellen</strong>. Melde
+dich auf der nun angezeigten Seite mit dem <strong>Anmeldepasswort von
+HA MCP Forge</strong> an, nicht mit deinem Home-Assistant-Passwort.
+Prüfe, welchen Client du autorisierst.</p>
+<p align="center"><img src="../brand/forge-oauth.png" alt="Anmeldeseite von HA MCP Forge" width="600"></p>
+
+<h2 id="3-deine-ki-testen">3. Deine KI testen</h2>
+<p>Öffne einen Chat, wähle das erstellte Plugin (z. B. über das @-Menü)
+und frage deine KI: „Welche Räume sind in meinem Home Assistant
+eingerichtet?“</p>
+<p>Falls du mehrere HA-Systeme verwaltest, kopiere außerdem die
+Server-ID-Projektanweisung aus der Einrichtung. Damit kann deine KI das
+richtige System eindeutig ansprechen.</p>
+<p>Wenn die Verbindung scheitert, kontrolliere die HTTPS-Adresse, den
+externen Zugang und die OAuth-Auswahl. Prüfe auch, ob die Einstellung
+für benutzerdefinierte MCP-Server verfügbar ist. <a
+href="https://help.openai.com/de-de/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">Offizielle
+Anleitung von OpenAI</a> · <a
+href="https://developers.openai.com/plugins/deploy/connect-chatgpt">Verbindungsdetails</a></p>
+<h2 id="4-werkzeuge-aktualisieren">4. Werkzeuge aktualisieren</h2>
+<p>Wenn HA MCP Forge neue MCP-Werkzeuge erhält, öffne in ChatGPT
+<strong>Plugins → Verwalten</strong>, wähle deine Verbindung und
+aktualisiere das Funktionsverzeichnis (Tools). Bei Geschwindigkeits-
+oder Textkorrekturen ist keine neue Anmeldung erforderlich. Für eine
+geänderte MCP-Adresse muss gegebenenfalls eine neue Verbindung angelegt
+werden; erneuere vorher den betroffenen Zugang in HA MCP Forge.</p>
+</article></main>
+<footer>HA MCP Forge · <a href="../installation.html">Installation</a> · <a href="../betrieb.html">Verwaltung</a> · <a href="../../CONTRIBUTING.html">Mitwirken</a></footer></body></html>

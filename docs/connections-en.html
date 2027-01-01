@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connections | HA MCP Forge (EN)</title>
+<meta name="description" content="Choose the right address for an assistant running on the same device, on your local network or over the internet.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/connections-en.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/connections-de.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/connections-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/connections-de.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="README.en.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="connections-de.html">Deutsch</a></header>
+<main class="layout"><nav aria-label="Documentation"><span class="group">Documentation</span><a href="README.en.html">Home</a><a href="forge-user-guide-en.html">Setup &amp; usage</a><a href="remote-access-en.html">Remote access</a><a href="clients/chatgpt-en.html">ChatGPT</a><a href="clients/claude-en.html">Claude</a><a href="connections-en.html" aria-current="page">Connections</a><a href="security-en.html">Security</a><a href="api-en.html">Interface reference</a><a href="host-extension-en.html">Optional features</a></nav><article><h1
+id="understanding-ha-mcp-forge-connections-and-endpoints">Understanding
+HA MCP Forge: connections and endpoints</h1>
+<p>English · <a href="connections-de.html">Deutsch</a> · <a
+href="README.en.html">Home</a></p>
+<p>HA MCP Forge is the MCP server. Your AI assistant connects to HA MCP
+Forge; HA MCP Forge uses Home Assistant's existing internal APIs. The HA
+Core MCP server is not required.</p>
+<p>Each assistant has a separately managed connection, credential, pause
+control and read/write mode. Shared approval rules continue to
+apply.</p>
+<h2 id="which-address-do-i-need">Which address do I need?</h2>
+<p>Always copy your actual address from <strong>HA MCP Forge →
+Setup</strong>. These are illustrative examples only.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Connection</th>
+<th>Example</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MCP over Home Assistant HTTPS</td>
+<td><code>https://ha.example/api/ha_mcp_forge/mcp</code></td>
+<td>HTTPS-capable AI clients with OAuth. Uses the existing HTTPS route
+to HA.</td>
+</tr>
+<tr class="even">
+<td>Local MCP</td>
+<td><code>http://127.0.0.1:8485/mcp</code></td>
+<td>On the same Home Assistant network environment, using a separate
+local bearer key. Configurable port. Never expose to the Internet.</td>
+</tr>
+<tr class="odd">
+<td>Optional private LAN MCP</td>
+<td><code>http://&lt;local-IP&gt;:&lt;LAN-port&gt;/mcp</code></td>
+<td>Explicitly enabled for compatible private LAN clients, separate LAN
+key. Unencrypted; restricted subnet.</td>
+</tr>
+<tr class="even">
+<td>HA MCP Forge administration</td>
+<td><code>https://ha.example/ha-mcp-forge</code></td>
+<td>HA administrator sidebar, not an MCP endpoint.</td>
+</tr>
+</tbody>
+</table>
+<p>Cloud AI clients need a reachable HTTPS endpoint. A purely local
+connection does not require public access. Private HTTP access requires
+the configured bind address, subnet and separate key. Do not ignore TLS
+certificate errors.</p>
+<p>On Docker host networking, use the actual reachable host address for
+explicitly enabled LAN access. In bridge networking, bind to the
+container's address, publish the chosen port and check the allowed
+source network as seen by HA. HAOS apps have separate network
+namespaces. Prefer a reachable HTTPS address; never expose loopback HTTP
+to the Internet. mDNS does not publish ports.</p>
+<h2 id="oauth-behind-the-scenes">OAuth behind the scenes</h2>
+<p>A compatible client discovers the required OAuth endpoints from the
+MCP resource. The MCP address is the only address you normally
+enter.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Integration endpoint</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/api/ha_mcp_forge/mcp</code></td>
+<td>MCP Streamable HTTP, initialization, tools and calls</td>
+</tr>
+<tr class="even">
+<td><code>/.well-known/oauth-protected-resource/api/ha_mcp_forge/mcp</code></td>
+<td>Protected resource and its authorization server</td>
+</tr>
+<tr class="odd">
+<td><code>/.well-known/oauth-authorization-server/api/ha_mcp_forge</code></td>
+<td>OAuth authorization server metadata</td>
+</tr>
+<tr class="even">
+<td><code>/api/ha_mcp_forge/oauth/register</code></td>
+<td>Client registration with approved redirect URI</td>
+</tr>
+<tr class="odd">
+<td><code>/api/ha_mcp_forge/oauth/authorize</code></td>
+<td>Browser sign-in for a valid authorization request, not a standalone
+home page</td>
+</tr>
+<tr class="even">
+<td><code>/api/ha_mcp_forge/oauth/token</code></td>
+<td>Client token exchange and refresh</td>
+</tr>
+</tbody>
+</table>
+<p>Use the advertised server metadata. Add only exact redirect URIs
+supplied by additional compatible clients under HA MCP Forge →
+Settings.</p>
+<h2 id="provider-specific-source-ip-protection">Provider-specific source
+IP protection</h2>
+<p>The <a
+href="https://developers.openai.com/api/docs/guides/ip-addresses">official
+ChatGPT connector ranges</a> are refreshed automatically. Claude uses
+its <a
+href="https://platform.claude.com/docs/en/api/ip-addresses">published
+connector ranges</a>. The validated callback identifies the provider
+profile. Registration, token exchange, refresh and MCP calls must come
+from that profile's source networks. Browser sign-in remains accessible
+independently. OAuth is always required.</p>
+<p>Other AI clients are initially bound to their registration IP. Under
+<strong>Settings → Authorized clients</strong>, administrators can allow
+exact addresses and CIDR ranges for each client. The local and private
+LAN connections remain separate. Update the client's networks or
+register again if its IP changes.</p>
+<p>Configure only genuinely trusted reverse proxies in Home Assistant
+and ensure the original source address is forwarded correctly. Do not
+retain firewall rules that block other allowed providers. If the OpenAI
+feed fails, the last valid list is retained for up to seven days.
+Without a valid list, ChatGPT is blocked. Claude and local access are
+unaffected.</p>
+<h2
+id="multiple-home-assistant-instances-server-identity-protection">Multiple
+Home Assistant instances: server identity protection</h2>
+<p>A server ID is a unique technical identifier for a HA MCP Forge
+instance, not a password or DNS hostname. Every MCP tool call must
+include that exact value in <code>target_server</code>; missing or
+mismatched IDs are rejected. This helps prevent accidental changes to
+the wrong server.</p>
+<p>Name each AI connection clearly and include the correct ID in the
+project instructions:</p>
+<blockquote>
+<p>For every HA task in this project, use only HA MCP Forge with server
+ID <code>home</code>. Set <code>target_server</code> exactly to
+<code>home</code> for every tool call. Do not execute against any other
+server or mismatched ID.</p>
+</blockquote>
+<p>Use a distinct ID for a second instance, e.g.
+<code>holiday_home</code>. The ID is additional mistake protection, not
+a substitute for OAuth, independent credentials and permissions. Copy
+the actual instruction from HA MCP Forge → Setup.</p>
+<ul>
+<li><a href="forge-user-guide-en.html">Setup and usage</a></li>
+<li><a href="clients/index-en.html">Client-specific instructions</a></li>
+<li><a href="host-extension-en.html">External logs and image
+sources</a></li>
+</ul>
+</article></main>
+<footer>HA MCP Forge · <a href="site/compatibility-en.html">Compatibility</a> · <a href="site/changes-en.html">Release notes</a></footer></body></html>

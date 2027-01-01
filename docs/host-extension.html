@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optionale Funktionen | HA MCP Forge (DE)</title>
+<meta name="description" content="Richte Dashboard-Aufnahmen unter Home Assistant OS oder Container ein und finde verfügbare Zigbee2MQTT-Protokolle.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/host-extension.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/host-extension.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/host-extension-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/host-extension.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="../index.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="host-extension-en.html">English</a></header>
+<main class="layout"><nav aria-label="Dokumentation"><span class="group">Dokumentation</span><a href="../index.html">Übersicht</a><a href="forge-user-guide-de.html">Installation &amp; Bedienung</a><a href="remote-access-de.html">Fernzugriff</a><a href="clients/chatgpt.html">ChatGPT</a><a href="clients/claude.html">Claude</a><a href="connections-de.html">Verbindungen</a><a href="../SECURITY.html">Sicherheit</a><a href="api.html">Schnittstellen</a><a href="host-extension.html" aria-current="page">Optionale Funktionen</a></nav><article><h1 id="optionale-externe-log--und-bildquellen">Optionale externe Log-
+und Bildquellen</h1>
+<p>Deutsch · <a href="host-extension-en.html">English</a> · <a
+href="../index.html">Startseite</a></p>
+<p>HA MCP Forge liest verfügbare Protokolle über Home Assistant und
+seine direkt erreichbaren Dienste.</p>
+<h2 id="zigbee2mqtt-protokolle">Zigbee2MQTT-Protokolle</h2>
+<ul>
+<li><strong>Live:</strong> Über die in Home Assistant eingerichtete
+MQTT-Verbindung lassen sich aktuelle Meldungen des konfigurierten
+Zigbee2MQTT-Basis-Topics prüfen.</li>
+<li><strong>Home Assistant OS:</strong> Wenn die passende App
+verifiziert erkannt wird, können deren verfügbare Protokolle gelesen
+werden.</li>
+<li><strong>Externe Installation:</strong> Wenn historische
+Textprotokolle nicht per MQTT oder App-Schnittstelle erreichbar sind,
+gib ausschließlich das vorgesehene Logverzeichnis schreibgeschützt für
+Home Assistant frei. HA MCP Forge sucht unter
+<code>/config/zigbee2mqtt/log</code>. Keine Zugangsdaten, kein Zugriff
+auf den gesamten Host und kein Docker-Socket.</li>
+</ul>
+<h2 id="dashboard-aufnahmen">Dashboard-Aufnahmen</h2>
+<p>HA MCP Forge kann nach ausdrücklicher Freigabe ein Dashboard auf
+Anfrage automatisch als Bild abrufen. Dafür wird einmalig der optionale
+Aufnahmedienst benötigt. Die Einrichtung und Freigaben erfolgen unter
+<strong>Bildfreigaben</strong>.</p>
+<ul>
+<li><strong>Home Assistant OS:</strong> Öffne <strong>Einstellungen →
+Apps → App installieren → Menü (⋮) → Repositories</strong>. Füge
+<code>https://github.com/Bigdeath/ha-mcp-forge</code> als App-Repository
+hinzu (das gleiche Repository wie für die Integration). Installiere
+<strong>HA MCP Forge Dashboard Renderer</strong> und starte die App.
+Falls sie noch nicht sichtbar ist, wähle im App-Store <strong>Nach
+Updates suchen</strong>. Verbinde anschließend den erkannten Dienst in
+HA MCP Forge unter <strong>Bildfreigaben</strong>.</li>
+<li><strong>Home Assistant Container:</strong> Nutze in Portainer einen
+Git-Stack mit <code>host-extension/compose-renderer.yaml</code> aus dem
+zugehörigen Repository. Setze das tatsächliche
+Home-Assistant-Konfigurationsverzeichnis
+(<code>FORGE_HA_CONFIG_ROOT</code>). Nach dem Start erscheint der Dienst
+unter <strong>Bildfreigaben</strong>.</li>
+</ul>
+<p>Die App installiert automatisch den benötigten Browser. Es gelten die
+<a href="https://www.google.com/chrome/terms/">Nutzungsbedingungen für
+Google Chrome</a>.</p>
+<p>Administrator-Dashboards und benutzerspezifische Ansichten können für
+ein ausgewähltes Profil freigegeben werden. Individuell eingeschränkte
+Entitätsrechte werden dabei nicht unterstützt. Kamerastandbilder und
+go2rtc benötigen keinen separaten Aufnahmedienst.</p>
+<p>Öffne private Protokoll- und Aufnahmedienste niemals zum
+Internet.</p>
+<p><a href="forge-user-guide-de.html">Einrichtung und Bedienung</a> · <a
+href="api.html">Schnittstellenreferenz</a></p>
+</article></main>
+<footer>HA MCP Forge · <a href="installation.html">Installation</a> · <a href="betrieb.html">Verwaltung</a> · <a href="../CONTRIBUTING.html">Mitwirken</a></footer></body></html>

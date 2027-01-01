@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation &amp; Bedienung | HA MCP Forge (DE)</title>
+<meta name="description" content="Installiere HA MCP Forge über Marketplace oder HACS, richte deinen ersten KI-Zugang ein und prüfe die Berechtigungen.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/forge-user-guide-de.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/forge-user-guide-de.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/forge-user-guide-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/forge-user-guide-de.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="../index.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="forge-user-guide-en.html">English</a></header>
+<main class="layout"><nav aria-label="Dokumentation"><span class="group">Dokumentation</span><a href="../index.html">Übersicht</a><a href="forge-user-guide-de.html" aria-current="page">Installation &amp; Bedienung</a><a href="remote-access-de.html">Fernzugriff</a><a href="clients/chatgpt.html">ChatGPT</a><a href="clients/claude.html">Claude</a><a href="connections-de.html">Verbindungen</a><a href="../SECURITY.html">Sicherheit</a><a href="api.html">Schnittstellen</a><a href="host-extension.html">Optionale Funktionen</a></nav><article><h1 id="ha-mcp-forge--einrichtung-und-bedienung">HA MCP Forge –
+Einrichtung und Bedienung</h1>
+<p>Deutsch · <a href="forge-user-guide-en.html">English</a> · <a
+href="../index.html">Startseite</a></p>
+<p>HA MCP Forge ist eine eigenständige Home-Assistant-Integration mit
+einem eigenen MCP-Server. Du installierst sie einmal und verbindest die
+gewünschten KI-Assistenten. HA MCP Forge verwaltet die Zugänge und die
+optionalen Dienste in Home Assistant.</p>
+<h2 id="voraussetzungen">Voraussetzungen</h2>
+<ul>
+<li>Home Assistant OS (auch Green) oder Home Assistant Container mit
+einer kompatiblen HA-Version.</li>
+<li>Administratorzugang zu Home Assistant.</li>
+<li>HACS oder Marketplace zur Installation und Aktualisierung der
+Integration.</li>
+<li>Ein KI-Assistent mit kompatiblem MCP-Transport und Anmeldung.</li>
+</ul>
+<p><a href="platform-acceptance.html">Getestete Versionen und
+Installationsvarianten</a>.</p>
+<h2 id="1-installieren">1. Installieren</h2>
+<ol type="1">
+<li>Erstelle eine Sicherung von Home Assistant über dessen normale
+Sicherungsfunktion.</li>
+<li>Öffne <strong>Marketplace</strong> in Home Assistant und füge
+<code>https://github.com/Bigdeath/ha-mcp-forge</code> als
+Integrationsrepository hinzu. Wenn du noch HACS verwendest, füge die
+gleiche Adresse dort unter Benutzerdefinierte Repositories als
+Integration hinzu. Installiere <strong>HA MCP Forge</strong>.</li>
+<li>Starte Home Assistant neu.</li>
+<li>Öffne <strong>Einstellungen → Geräte &amp; Dienste → Integration
+hinzufügen</strong> und wähle <strong>HA MCP Forge</strong>.</li>
+<li>Bestätige die Einrichtung als Administrator. HA MCP Forge erscheint
+in der Seitenleiste. Lege erst einen KI-Zugang an, wenn du ihn wirklich
+verwenden möchtest. Du kannst den Eintrag unter HA MCP Forge →
+Einstellungen → Anzeige ausblenden. Der direkte Weg bleibt Einstellungen
+→ Geräte &amp; Dienste → HA MCP Forge → Konfigurieren oder
+<code>/ha-mcp-forge</code>.</li>
+</ol>
+<h2 id="2-einen-ki-assistenten-verbinden">2. Einen KI-Assistenten
+verbinden</h2>
+<p>Öffne <strong>HA MCP Forge → Einrichtung → KI-Zugänge</strong>. Lege
+für jeden Assistenten einen eigenen Zugang an. Wähle eine Verbindungsart
+und bei OAuth den Anbieter. Kopiere die angezeigte MCP-Adresse und das
+individuelle Anmeldepasswort bzw. den Schlüssel. Neue Zugänge dürfen
+zunächst nur lesen. Du kannst Schreibzugriff bei Bedarf erlauben.</p>
+<p>Wähle die <a href="clients/index.html">KI-Anleitung</a> und bei Bedarf
+den passenden <a href="remote-access-de.html">Fernzugriff</a>.</p>
+<p><strong>Externe Verbindung (HTTPS/OAuth):</strong></p>
+<ol type="1">
+<li>Stelle sicher, dass der KI-Client die in HA MCP Forge angezeigte
+HTTPS-Adresse erreichen kann. Bei einer extern betriebenen KI muss sie
+aus dessen Netzwerk erreichbar sein. Eine öffentliche HA-Adresse ist
+keine Voraussetzung für eine rein lokale Nutzung.</li>
+<li>Aktiviere den externen Zugang in HA MCP Forge bewusst. Standardmäßig
+ist er gesperrt.</li>
+<li>Füge die MCP-Adresse in deinem KI-Assistenten als MCP-Verbindung
+hinzu.</li>
+<li>Verwende die OAuth-Anmeldung und das OAuth-Anmeldepasswort. Prüfe
+den Client in der angezeigten Anmeldeseite.</li>
+<li>Bitte die KI anschließend um eine harmlose Übersicht oder einen
+konkreten Entitätszustand.</li>
+</ol>
+<p>Bei einem weiteren OAuth-Client kann unter <strong>Clients →
+Erweiterte OAuth-Einstellungen</strong> die exakte, vom Client
+angegebene Rückrufadresse hinzugefügt werden. Nur kompatible HTTPS- oder
+feste HTTP-Loopback-Rückrufadressen werden zugelassen. Entfernen einer
+Rückrufadresse widerruft die betroffenen Zugänge.</p>
+<p><strong>Lokale Verbindung:</strong> Nutze den authentifizierten
+Loopback-Zugang innerhalb derselben Home-Assistant-Netzwerkumgebung. Für
+andere Geräte im eigenen Netz ist vertrautes HTTPS zu bevorzugen. Falls
+dein lokaler Client ausschließlich HTTP unterstützen kann, lässt sich
+die explizite LAN-Verbindung mit genau festgelegter lokaler Adresse,
+Subnetz und separatem Schlüssel aktivieren. HTTP ist unverschlüsselt;
+niemals ins Internet freigeben. Bei HA Container muss die gewählte
+Adresse tatsächlich im Container-Netz verfügbar sein.</p>
+<p>Wenn die Verbindung bereits funktioniert, richte sie nicht bei jedem
+Update erneut ein. Aktualisiere das Funktionsverzeichnis eines Clients
+bei tatsächlichen MCP-Änderungen. Bei einer tatsächlichen Änderung der
+Werkzeuge oder des Vertrags nach einem Update erscheint nach dem
+Home-Assistant-Neustart ein Hinweis in HA und in der HA MCP
+Forge-Übersicht. Öffne dort die Einrichtungsanleitung, aktualisiere die
+Werkzeuge in allen betroffenen KI-Clients und markiere den Hinweis als
+erledigt. Normale Updates ohne Werkzeugänderung erfordern keine erneute
+Anmeldung. Die erste Installation legt nur den Vergleichsstand fest.</p>
+<h2 id="3-ha-mcp-forge-verwalten">3. HA MCP Forge verwalten</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Bereich</th>
+<th>Zweck</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Übersicht</td>
+<td>Anfragen, Laufzeiten, Fehler und geschätztes MCP-Datenvolumen
+sehen.</td>
+</tr>
+<tr class="even">
+<td>Aktivitäten</td>
+<td>Anfragen und ausgeführte Änderungen nachvollziehen, filtern und
+Details aufklappen. Neue Sammelabfragen zeigen ihre einzelnen Befehle
+und strukturierten Ziele; Freitext, sensible Parameter und Antworten
+werden nicht gespeichert.</td>
+</tr>
+<tr class="odd">
+<td>Freigaben</td>
+<td>Genauen Auftrag prüfen und entscheiden; HA-Reparaturdialoge und
+optional direkte Aktionen in der Companion App.</td>
+</tr>
+<tr class="even">
+<td>Wissen</td>
+<td>Technische Notizen, Entscheidungen und Aufgaben lokal suchen,
+bearbeiten und archivieren.</td>
+</tr>
+<tr class="odd">
+<td>Einrichtung</td>
+<td>Adresse, Anmeldung und Hinweise zum verbundenen KI-Assistenten.</td>
+</tr>
+<tr class="even">
+<td>Clients</td>
+<td>Registrierte Verbindungen, Anmeldungen und deren Rechte prüfen.</td>
+</tr>
+<tr class="odd">
+<td>Bildfreigaben</td>
+<td>Kameras, Bilder und Dashboard-Aufnahmen freigeben.</td>
+</tr>
+<tr class="even">
+<td>Benachrichtigungen</td>
+<td>Hinweise und Freigaben an ausgewählte Dienste konfigurieren.</td>
+</tr>
+<tr class="odd">
+<td>Einstellungen</td>
+<td>Externen Zugang, Berechtigungen, Anzeige und optionale Verbindungen
+verwalten.</td>
+</tr>
+<tr class="even">
+<td>Deinstallation</td>
+<td>Datenaufbewahrung und Entfernen der Integration.</td>
+</tr>
+</tbody>
+</table>
+<p>Die Token-Schätzung basiert auf dem über MCP übertragenen
+Datenvolumen und ist kein Anbieter-Kontingent und keine Abrechnung. Die
+tatsächliche Nutzung hängt vom KI-Modell und Anbieter ab.</p>
+<h3 id="berechtigungen">Berechtigungen</h3>
+<p>Normale Lesezugriffe, Gerätebedienung und gewöhnliche
+Konfigurationsarbeiten sollen nicht ständig eine zusätzliche HA MCP
+Forge-Freigabe benötigen. Technische Prüfungen bleiben aktiv. Für die
+folgenden Gruppen kannst du jeweils erlauben, bestätigen oder
+sperren:</p>
+<ul>
+<li>Home Assistant neu starten</li>
+<li>Hostsystem neu starten</li>
+<li>Einzelne Dienste neu starten</li>
+<li>Updates vorhandener Komponenten</li>
+<li>Neue Komponenten installieren</li>
+<li>Destruktive Änderungen, Datenmigrationen und
+Wiederherstellungen</li>
+<li>Zugänge und Sicherheit</li>
+</ul>
+<p>Freigaben sind an den konkreten Auftrag gebunden. Ein geändertes Ziel
+oder geänderter Inhalt verlangt eine neue Prüfung. Alle sieben
+kritischen Gruppen verlangen bei einer neuen Installation standardmäßig
+eine Bestätigung; vorhandene Einstellungen bleiben bei Updates
+erhalten.</p>
+<p>Unter <strong>Einrichtung → KI-Zugänge</strong> kannst du einzelne
+Verbindungen sperren, ihre Schreibrechte ändern und kritische Aktionen
+zusätzlich einschränken. Es gilt immer die strengere Regel aus den
+gemeinsamen Einstellungen und dem jeweiligen Zugang. OAuth-Clients
+können unter <strong>Clients</strong> direkt auf Lesen oder Lesen und
+Schreiben umgestellt werden. Bestätige die gewählte Änderung. Der Name
+und die optional ausgewählten Entitäten werden separat gespeichert. Ein
+widerrufener Zugang verlangt eine neue Anmeldung. Bei einer
+Passwortrotation wird nur der ausgewählte Zugang erneuert, mit den
+globalen OAuth-Schaltflächen dagegen alle OAuth-Zugänge. Der externe
+Zugang lässt sich sperren, ohne die lokale Verwaltung oder Home
+Assistant abzuschalten.</p>
+<p><strong>Neustart nach einem Update:</strong> Aktiviere diese eigene
+Regel nur, wenn HA MCP Forge nach einem autorisierten, nachweislich
+benötigten Integrationsupdate auch den daraus erforderlichen HA-Neustart
+auslösen darf. Ohne diese Einstellung gilt die normale Neustartregel.
+Sie erlaubt weder Neuinstallationen noch einen Hostneustart.</p>
+<p>Ein in Home Assistant deaktivierter HA MCP Forge-Zugang ist auch für
+MCP gesperrt. Die eigene Freigabeeinstellung des Zugangs bleibt
+erhalten. Beim erneuten Aktivieren in Home Assistant wird nur diese
+zusätzliche Sperre aufgehoben. Ein in HA MCP Forge gesperrter Zugang
+bleibt gesperrt.</p>
+<h3 id="wissensspeicher-und-benachrichtigungen">Wissensspeicher und
+Benachrichtigungen</h3>
+<p>Der Wissensspeicher gehört zu HA MCP Forge und wird lokal in Home
+Assistant gespeichert. Jeder kompatible KI-Client kann technische
+Einträge gezielt suchen und nur bei Bedarf die vollständigen Inhalte
+lesen. Er ist keine automatische vollständige Chat-Historie. Wissen,
+Entscheidungen, Aufgaben und gelöste Probleme werden getrennt
+dargestellt. Wissen läuft nicht automatisch ab. Oben und unten stehen
+Seitennavigation und Statuskennzeichen bereit. Unter Wissensspeicher
+bereinigen kannst du abgeschlossene oder alle aktiven Einträge
+archivieren. Archivierte Einträge bleiben wiederherstellbar; erst das
+ausdrücklich bestätigte Leeren des Archivs löscht sie endgültig.
+Speichere keine Passwörter oder Zugangsdaten darin.</p>
+<p>Die Übersicht zeigt die Antwortzeit der letzten zehn Anfragen von
+heute und den Durchschnitt des laufenden Monats. Ein Zähler neben
+<strong>Freigaben</strong> zeigt offene Anfragen an. Im Freigabearchiv
+kannst du nach Ergebnis, Client oder Zeitraum filtern, suchen und
+Details einzeln öffnen. Im Reiter Wissen werden zunächst offene, aktive
+Einträge angezeigt. Bei ausstehenden kritischen Freigaben erscheint ein
+HA-Reparaturdialog. Im Reiter <strong>Benachrichtigungen</strong> kannst
+du Hinweise in Home Assistant ein- oder ausschalten, ein aktives
+Administrator-Handy der Home Assistant App für direkte Freigaben
+auswählen und zusätzlich einen vorhandenen Benachrichtigungsdienst wie
+Gotify für reine Hinweise auswählen. Nur dieses erhält Freigeben,
+Ablehnen und Details; die Freigabe gilt ausschließlich für den konkreten
+noch offenen Auftrag. Die HA-Web-Benachrichtigungsleiste selbst bietet
+keine direkten Aktionsbuttons. Keine automatische Benachrichtigung
+anderer Geräte.</p>
+<h2 id="4-optionale-verbindungen">4. Optionale Verbindungen</h2>
+<p>HA MCP Forge benötigt keine zusätzlichen Dienste, um die normale
+Home-Assistant-Verbindung zu nutzen.</p>
+<ul>
+<li><p><strong>Node-RED:</strong> Verbindung zum vorhandenen Dienst
+testen; falls nötig dessen Benutzername/Passwort oder API-Token
+eingeben. Lesen und Schreiben hängen von den vorhandenen Rechten
+ab.</p></li>
+<li><p><strong>Zigbee2MQTT:</strong> Aktuelle Meldungen über die bereits
+eingerichtete HA-MQTT-Verbindung lesen. Unter Einstellungen → Optionale
+Verbindungen das Basis-Topic anpassen (Standard:
+<code>zigbee2mqtt</code>), leer lassen zum Abschalten. Die letzten
+höchstens 500 Meldungen bleiben maximal eine Stunde im RAM, ohne
+Recorder-Aufzeichnung. Ältere oder nicht über MQTT veröffentlichte
+Debugmeldungen über erreichbare HAOS-App-Logs oder ein
+schreibgeschütztes Logverzeichnis lesen. <a
+href="host-extension.html">Weitere Hinweise zu externen
+Protokollen</a>.</p></li>
+<li><p><strong>Node-RED-Protokolle:</strong> Bei einer verifiziert
+zugeordneten HAOS-App sind deren aktuelle Logs lesbar. Bei einem
+externen Node-RED kann optional eine dafür vorgesehene Textlogdatei
+schreibgeschützt als <code>/config/nodered/log/node-red.log</code> in HA
+eingebunden werden. Kein Zugriff auf den Docker-Socket. Ohne lokale
+Freigabe werden nur Zeit-/Level-Metadaten ausgegeben. Wenn
+UTC-Zeitstempel fehlen, ist keine exakte Zeitfilterung möglich.
+<strong>Weitere Diagnosen:</strong> MQTT-Geräte, Bluetooth-Scanner, Home
+Assistant Link und Assist-Ausführungen lassen sich gezielt prüfen. Es
+werden weder MQTT-Nachrichteninhalte noch Sprachtranskripte oder
+Kontodaten ausgegeben. Details findest du in der <a
+href="api.html">Schnittstellenreferenz</a>.</p></li>
+<li><p><strong>Node-RED-Paketupdates:</strong> Unter Optionale
+Verbindungen öffentliche installierte npm-Pakete auswählen. Die
+Versionsprüfung erfolgt asynchron in begrenzten Abständen, standardmäßig
+alle sechs Stunden. Updates erscheinen in der normalen
+HA-Updateübersicht; Installation erfolgt bewusst über Node-RED oder
+einen freigegebenen HA MCP Forge-Paketplan, nicht automatisch. Das
+HA-WebSocket-Paket kann über <code>context_status</code> seinen
+vorhandenen Kontextspeicher melden und über
+<code>context_persistent</code> nach exakter Vorschau und Bestätigung in
+einen bereits konfigurierten dauerhaften Speicher wechseln. HA MCP Forge
+ändert nicht automatisch die Node-RED-settings.js.</p></li>
+<li><p><strong>Matter Hub:</strong> Verbindung mit passenden
+Zugangsdaten einrichten. HA MCP Forge liest Brücken,
+Kompatibilitätswarnungen, Diagnosen, Zuordnungen und Logs und schlägt
+mögliche Korrekturen vor. Es verändert die Brücke nicht selbst.</p></li>
+<li><p><strong>go2rtc:</strong> Interne Adresse und bei Bedarf passende
+Anmeldung hinterlegen. Die registrierten Stream-Namen auswählen, deren
+JPEG-Standbilder der KI zugänglich sein sollen.</p></li>
+</ul>
+<h3 id="kameras-und-dashboard-aufnahmen">Kameras und
+Dashboard-Aufnahmen</h3>
+<p>Unter <strong>Bildfreigaben</strong> wählst du ausdrücklich aus,
+welche Kameras, Bildquellen, Dashboard-Ansichten und Aufnahmen
+zugänglich sein dürfen. Erkannte, in Home Assistant deaktivierte Kameras
+sind mit „HA deaktiviert“ gekennzeichnet. Erkannte go2rtc-Streams können
+erst nach erfolgreicher Verbindungsprüfung freigegeben werden. Mit
+„Öffnen“ springst du direkt zum Dashboard. Eine ganze Dashboard-Aufnahme
+enthält die sichtbaren Inhalte, also gegebenenfalls auch persönliche
+Daten. Unteransichten haben eigene Freigaben.</p>
+<p>Installiere und starte bei Bedarf den <a
+href="host-extension.html#dashboard-aufnahmen">optionalen
+Aufnahmedienst</a>. Verbinde ihn direkt in den Bildfreigaben. HA MCP
+Forge kann die ausgewählten Dashboards auf Anfrage automatisch
+aufnehmen.</p>
+<p>Für einen gezielten Vergleich wähle eine Benutzersicht. Je Dashboard
+oder Ansicht stehen <strong>Sperren</strong>,
+<strong>Nachfragen</strong> und <strong>Dauerhaft erlauben</strong> zur
+Auswahl. Standardmäßig sind Benutzerprofile gesperrt. Die Seitenleiste
+lässt sich separat freigeben. Die Aufnahme verwendet Sprache und
+Anzeigeeinstellungen des ausgewählten Profils. Auch bei einer
+ausdrücklich genehmigten Administratoransicht erhält der Aufnahmedienst
+nur einen kurzlebigen Nur-Lese-Zugang. Profile mit individuell
+eingeschränkten Entitätsrechten werden nicht nachgebildet. Funktionen,
+für die tatsächlich Administratorrechte erforderlich sind, können
+abweichen.</p>
+<p>Die KI kann Desktop, Tablet, Smartphone oder eine eigene Auflösung
+zwischen 320 × 320 und 2560 × 1440 anfragen. Die Qualitätsstufe
+verändert die JPEG-Kompression; die Auflösung legst du getrennt über
+Breite und Höhe fest. Längere Dashboards werden in aufeinanderfolgenden
+Bildabschnitten angefragt.</p>
+<h2 id="5-updates-und-entfernen">5. Updates und Entfernen</h2>
+<p>Aktualisiere eine über HACS oder Marketplace installierte Komponente
+ausschließlich über den jeweiligen Installationsweg. Home Assistant
+meldet, wenn ein Neustart erforderlich ist. Warte gegebenenfalls auf
+laufende Sicherungen. Öffne nach dem Neustart HA MCP Forge erneut. Nur
+wenn noch die alte Ansicht erscheint, lade die Seite ohne Browser-Cache
+neu.</p>
+<p>Um HA MCP Forge zu entfernen, wähle unter
+<strong>Deinstallation</strong>, ob HA MCP Forge-eigene Daten erhalten
+bleiben sollen, und entferne anschließend die Integration in Home
+Assistant. Zugangsdaten der MCP-Verbindung werden widerrufen. Deine
+übrige HA-Konfiguration bleibt bestehen. Deinstalliere anschließend die
+Paketdateien über den verwendeten Installationsmanager.</p>
+<h2 id="hilfe-bei-problemen">Hilfe bei Problemen</h2>
+<ul>
+<li>Kein Zugriff? Prüfe den externen Zugang, die Erreichbarkeit der
+Adresse und die genaue Rückrufadresse.</li>
+<li>Anfragen kommen an, aber Änderungen werden nicht durchgeführt? Sieh
+unter Freigaben und Zugriffsrechten nach.</li>
+<li>Ein optionaler Dienst fehlt? Verbinde ihn zunächst unter
+Einstellungen und prüfe Erreichbarkeit und Rechte.</li>
+<li>Uneindeutige Schreiboperationen werden im Journal angezeigt. HA MCP
+Forge kann eindeutige Fälle anhand von Audit und aktuellem Zustand
+prüfen. Eine Quittierung wiederholt den Auftrag nicht und behauptet
+keinen ungeprüften Erfolg.</li>
+</ul>
+<p><a href="../index.html">Startseite</a> · <a
+href="../SECURITY.html">Sicherheit</a> · <a
+href="host-extension.html">Externe Protokolle und Bildquellen</a></p>
+<ul>
+<li><a href="connections-de.html">Verbindungen, Endpunkte und
+Server-ID</a></li>
+</ul>
+</article></main>
+<footer>HA MCP Forge · <a href="installation.html">Installation</a> · <a href="betrieb.html">Verwaltung</a> · <a href="../CONTRIBUTING.html">Mitwirken</a></footer></body></html>

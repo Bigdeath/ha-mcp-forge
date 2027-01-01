@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sicherheitsprüfungen | HA MCP Forge (DE)</title>
+<meta name="description" content="Technische Übersicht der Prüfungen für Anmeldung, Zugriffsrechte, Daten und Dashboard-Aufnahmen.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/security-tests.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="../index.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="security-tests.html#english">English</a></header>
+<main class="layout"><nav aria-label="Dokumentation"><span class="group">Dokumentation</span><a href="../index.html">Übersicht</a><a href="forge-user-guide-de.html">Installation &amp; Bedienung</a><a href="remote-access-de.html">Fernzugriff</a><a href="clients/chatgpt.html">ChatGPT</a><a href="clients/claude.html">Claude</a><a href="connections-de.html">Verbindungen</a><a href="../SECURITY.html">Sicherheit</a><a href="api.html">Schnittstellen</a><a href="host-extension.html">Optionale Funktionen</a></nav><article><h1
+id="sicherheitsprüfungen--security-verification">Sicherheitsprüfungen /
+Security verification</h1>
+<p>Die Freigabeprüfungen orientieren sich an <a
+href="https://asvs.owasp.org/">OWASP ASVS 5.0</a> und den <a
+href="https://api-security.owasp.org/editions/2023/en/0x11-t10/">OWASP
+API-Sicherheitsrisiken</a>. Sie sind keine vollständige
+ASVS-Zertifizierung.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Schutzbereich</th>
+<th>Automatische Prüfung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Anmeldung und Sitzung</td>
+<td>PKCE, einmalige Codes, OAuth-Widerruf, Refresh-Rotation, fehlerhafte
+Token, doppelte Parameter und Anmeldeversuche</td>
+</tr>
+<tr class="even">
+<td>Objekt- und Funktionsrechte</td>
+<td>Falsche Instanz, eingeschränkte Entitäten, fremde Client-Identität,
+Admin-Zugriffe, exakte Freigabe und Wiederholungen</td>
+</tr>
+<tr class="odd">
+<td>Eingaben und Injektion</td>
+<td>Gebundene SQL-Werte, ungültige Unicode-/URL-Kodierungen, HTML, JSON,
+Pfadgrenzen, Symlinks</td>
+</tr>
+<tr class="even">
+<td>Transport und Überlastung</td>
+<td>Bestätigtes HTTPS, getrennte lokale Schlüssel, zeitliche und
+mengenmäßige Obergrenzen, begrenzte Warteschlange</td>
+</tr>
+<tr class="odd">
+<td>Dashboard-Aufnahmen</td>
+<td>Eigenständige Leseschnittstelle, gesperrte Methoden und
+WebSocket-Schreibbefehle, keine fremden Weiterleitungen,
+Browser-Sandbox, freigegebene Ansichten</td>
+</tr>
+<tr class="even">
+<td>Abhängigkeiten</td>
+<td>Quelltext auf Zugangsdatenmuster, Python- und npm-Abhängigkeiten,
+tatsächlich gebautes Container-Image einschließlich Systempaketen</td>
+</tr>
+<tr class="odd">
+<td>Fehler und Wiederherstellung</td>
+<td>Begrenzte Fehlerausgabe, Datenbankausfälle, exakter Auftragszustand,
+Rücksicherung und Funktionsregression</td>
+</tr>
+</tbody>
+</table>
+<p>Kartenkacheln werden im privaten Aufnahmedienst ausschließlich über
+die festgelegten Home-Assistant-Kartenendpunkte mit dem kurzlebigen
+Lesezugang abgerufen. Der Dienst übernimmt keine fremden
+Karten-Zugangsschlüssel. Tests prüfen, dass falsche Autorisierung,
+Weiterleitungen und sonstige Ressourcen weiterhin abgewiesen
+beziehungsweise ohne übertragene Zugangsdaten verarbeitet werden.</p>
+<p>Ein Softwaretest kann keine vollständige Sicherheit beweisen.
+Installationsabhängige Maßnahmen müssen in der jeweiligen Umgebung
+funktionieren. Die Aufnahmefunktion fällt nicht auf einen ungeschützten
+Modus zurück.</p>
+<p>Der Renderer verwendet das <a
+href="https://github.com/moby/profiles/tree/seccomp/v0.2.1/seccomp">Moby-Standardprofil</a>,
+ergänzt um unprivilegierte Namensräume für die <a
+href="https://playwright.dev/docs/docker">Chromium-Sandbox</a>. Die
+vorhandenen Socket-Beschränkungen bleiben erhalten. Das Image verwendet
+Ubuntu 24.04 LTS und einen lokal aus dem signierten Herstellerarchiv
+installierten Browser. Der Paket-Scan wird durch einen unabhängigen
+Versions- und NVD-Abgleich des Browsers ergänzt. Die installierte
+Engine, der Kernel und die Plattform müssen diese Schutzmaßnahmen
+unterstützen.</p>
+<h2 id="english">English</h2>
+<p>Release checks follow the OWASP ASVS and API Security risk categories
+without claiming certification. They cover authentication, session
+revocation, object and function authorization, injection and path
+validation, transport and resource limits, read-only rendering,
+dependency checks and recovery behavior. The exact built image is
+scanned for OS and library vulnerabilities. High and critical findings,
+including unfixed findings, block release. Other severities remain
+visible. Rendering never falls back to an unprotected mode.</p>
+</article></main>
+<footer>HA MCP Forge · <a href="installation.html">Installation</a> · <a href="betrieb.html">Verwaltung</a> · <a href="../CONTRIBUTING.html">Mitwirken</a></footer></body></html>

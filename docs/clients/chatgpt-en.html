@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT | HA MCP Forge (EN)</title>
+<meta name="description" content="Connect ChatGPT to HA MCP Forge over HTTPS and choose Dynamic Client Registration in the advanced OAuth settings.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/chatgpt-en.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/chatgpt.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/chatgpt-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/chatgpt.html">
+<link rel="icon" href="../../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="../site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="../README.en.html"><img alt="" src="../../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="chatgpt.html">Deutsch</a></header>
+<main class="layout"><nav aria-label="Documentation"><span class="group">Documentation</span><a href="../README.en.html">Home</a><a href="../forge-user-guide-en.html">Setup &amp; usage</a><a href="../remote-access-en.html">Remote access</a><a href="chatgpt-en.html" aria-current="page">ChatGPT</a><a href="claude-en.html">Claude</a><a href="../connections-en.html">Connections</a><a href="../security-en.html">Security</a><a href="../api-en.html">Interface reference</a><a href="../host-extension-en.html">Optional features</a></nav><article><h1 id="connect-chatgpt-to-ha-mcp-forge">Connect ChatGPT to HA MCP
+Forge</h1>
+<p><a href="chatgpt.html">Deutsch</a> · <a href="index-en.html">AI
+assistants</a></p>
+<p>You need a ChatGPT account with custom MCP servers enabled and an
+HTTPS URL reachable by the ChatGPT service. If your installation is
+local-only, choose a <a href="../remote-access-en.html">remote access
+method</a> first.</p>
+<h2 id="1-prepare-home-assistant">1. Prepare Home Assistant</h2>
+<p>Open <strong>HA MCP Forge → Setup → AI connections</strong>. Add a
+connection (HTTPS · OAuth, ChatGPT provider), copy the complete HTTPS
+MCP address and reveal its individual sign-in password. Enable external
+access. Keep the password private.</p>
+<h2 id="2-configure-chatgpt">2. Configure ChatGPT</h2>
+<p>Open <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a>, click
+the plus button, and select <strong>Add custom MCP server</strong>.
+Availability and labels can vary by account.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>What to enter or select</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Name</td>
+<td>HA MCP Forge – e.g. My Home</td>
+</tr>
+<tr class="even">
+<td>Description</td>
+<td>Manage Home Assistant</td>
+</tr>
+<tr class="odd">
+<td>Connection</td>
+<td>Public HTTPS endpoint / Server URL</td>
+</tr>
+<tr class="even">
+<td>MCP server URL</td>
+<td>The complete copied MCP endpoint, e.g.
+<code>https://ha.example.org/api/ha_mcp_forge/mcp</code></td>
+</tr>
+<tr class="odd">
+<td>Authentication</td>
+<td><strong>OAuth</strong></td>
+</tr>
+<tr class="even">
+<td>Advanced OAuth settings → Client registration → Registration
+method</td>
+<td><strong>Dynamic Client Registration (DCR)</strong></td>
+</tr>
+<tr class="odd">
+<td>Client ID and client secret</td>
+<td>Leave empty if DCR shows these optional fields</td>
+</tr>
+</tbody>
+</table>
+<p>After choosing <strong>OAuth</strong>, expand <strong>Advanced OAuth
+settings</strong>. The <strong>Client registration</strong> section
+opens. Check the <strong>Registration method</strong>: it must be
+<strong>Dynamic Client Registration (DCR)</strong>. Leave the detected
+OAuth endpoints unchanged. DCR allows ChatGPT to register its own client
+ID automatically. Do not select CIMD, manually registered client
+credentials or an API key for this connection. HA MCP Forge supports DCR
+and PKCE for this flow. OpenAI Secure MCP Tunnel is a separate
+connection option and has not yet been verified with HA MCP Forge.</p>
+<p>Read and accept the connection warning if you trust your server, then
+select <strong>Create as plugin</strong>. When the sign-in page opens,
+use the <strong>OAuth login password</strong>, not your Home Assistant
+password. Review the client you are authorizing.</p>
+<p align="center"><img src="../brand/forge-oauth-en.png" alt="HA MCP Forge sign-in" width="600"></p>
+
+<h2 id="3-test-your-ai-assistant">3. Test your AI assistant</h2>
+<p>Start a chat, select the plugin (for example via the @ menu), and ask
+your AI: “Which rooms are configured in my Home Assistant?”</p>
+<p>If you have more than one HA system, copy the server ID project
+instruction from Setup so the assistant can target the correct
+system.</p>
+<p>If you cannot connect, check the URL, external access setting, OAuth
+choice and custom MCP availability. <a
+href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">Official
+OpenAI setup guide</a> · <a
+href="https://developers.openai.com/plugins/deploy/connect-chatgpt">Connection
+and authentication documentation</a></p>
+<h2 id="4-refresh-tools">4. Refresh tools</h2>
+<p>When HA MCP Forge gains new MCP tools, open <strong>Plugins →
+Manage</strong> in ChatGPT, select the connection, and refresh its tool
+catalogue. Text or performance fixes do not need a new sign-in. A
+changed MCP address may require creating a new connection; renew its
+credential first in HA MCP Forge.</p>
+</article></main>
+<footer>HA MCP Forge · <a href="../site/compatibility-en.html">Compatibility</a> · <a href="../site/changes-en.html">Release notes</a></footer></body></html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /ha-mcp-forge/
+Sitemap: https://bigdeath.github.io/ha-mcp-forge/sitemap.xml

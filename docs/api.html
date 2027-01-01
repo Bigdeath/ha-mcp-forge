@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schnittstellen | HA MCP Forge (DE)</title>
+<meta name="description" content="Technische Referenz zu MCP, Anmeldung, Werkzeugen und Antworten von HA MCP Forge.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/api.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/api.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/api-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/api.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="../index.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="api-en.html">English</a></header>
+<main class="layout"><nav aria-label="Dokumentation"><span class="group">Dokumentation</span><a href="../index.html">Übersicht</a><a href="forge-user-guide-de.html">Installation &amp; Bedienung</a><a href="remote-access-de.html">Fernzugriff</a><a href="clients/chatgpt.html">ChatGPT</a><a href="clients/claude.html">Claude</a><a href="connections-de.html">Verbindungen</a><a href="../SECURITY.html">Sicherheit</a><a href="api.html" aria-current="page">Schnittstellen</a><a href="host-extension.html">Optionale Funktionen</a></nav><article><h1 id="ha-mcp-forge--schnittstellen">HA MCP Forge – Schnittstellen</h1>
+<p><a href="../index.html">Startseite</a> · <a
+href="connections-de.html">Verbindungen und Endpunkte</a> · <a
+href="api-en.html">English</a></p>
+<p>HA MCP Forge stellt ein eigenes MCP-Interface über Streamable HTTP
+bereit. Die verfügbaren Werkzeuge, Parameter, Antwortformate und Rechte
+werden direkt vom laufenden Server ermittelt. Clients sollten die
+tatsächliche Werkzeugspezifikation verwenden, nicht feste Annahmen über
+installierte Integrationen.</p>
+<h2 id="werkzeuge-und-verbindung">Werkzeuge und Verbindung</h2>
+<ul>
+<li>Der vollständige MCP-Endpunkt und die Server-ID stehen im Bereich
+<strong>Einrichtung</strong> der Integration.</li>
+<li>OAuth-Clients verwenden die veröffentlichten Discovery-Endpunkte und
+den getrennten Anmeldezugang.</li>
+<li>Lokale Clients nutzen ausschließlich den tatsächlich eingerichteten,
+authentifizierten lokalen Zugang.</li>
+<li>Jeder Werkzeugaufruf ist an die exakte Zielserver-ID gebunden.
+Schreiboperationen werden anhand der konfigurierten Berechtigungen und
+ggf. der exakten Freigabe verarbeitet.</li>
+</ul>
+<p>Die <a href="connections-de.html">Verbindungsübersicht</a> erklärt die
+URLs. Die <a href="clients/index.html">KI-Anleitungen</a> führen durch
+Standardeinrichtungen.</p>
+<h2 id="daten-und-änderungen">Daten und Änderungen</h2>
+<p>Leseanfragen unterstützen nach Werkzeug Filter, Zusammenfassungen,
+Feldauswahl, Stapelverarbeitung und Fortsetzung größerer Ergebnisse.
+Verwende die tatsächlich angezeigten Cursor und identische Filter. Eine
+Fortsetzung einer Schreibantwort wiederholt die Änderung nicht.</p>
+<p>Bei bestätigungspflichtigen Änderungen zeigen die Werkzeuge einen
+konkreten Plan. Prüfe Ziel, Inhalt und Auswirkungen. Nach einem
+Netzwerk- oder Serverfehler darf ein unklarer Schreibauftrag nicht
+ungeprüft erneut ausgeführt werden. Die zugehörigen Aktivitäten und
+Freigaben lassen sich in der HA-Verwaltung prüfen.</p>
+<p>Bei Fragen zu den Schutzmaßnahmen siehe <a
+href="../SECURITY.html">Sicherheit</a>.</p>
+<h2 id="automationen-skripte-und-szenen">Automationen, Skripte und
+Szenen</h2>
+<ol type="1">
+<li>Über <code>ha_read_batch</code> → <code>integration</code> →
+<code>@config_plan</code> im jeweiligen Bereich
+(<code>automation</code>, <code>script</code>, <code>scene</code>) die
+Änderung mit <code>action</code>, <code>config_key</code> (oder
+vorhandener <code>entity_id</code>) und bei Anlegen/Ändern der
+vollständigen <code>config</code> planen.</li>
+<li>Prüfe den Plan. Bei gewöhnlichem Anlegen/Ändern den zurückgegebenen
+<code>compact_apply_payload</code> unverändert als <code>payload</code>
+an <code>ha_integration</code> → <code>@config_apply</code> übergeben,
+mit <code>confirm_write=true</code> und einer eindeutigen
+<code>operation_id</code>. Das ist nur der Plan-Hash; der temporäre Plan
+ist an denselben Zugang und Server gebunden.</li>
+<li>Löschen, Ausführen und explizite Prüfung geschützter Bedingungen
+benötigen den vollständigen <code>apply_payload</code>, einschließlich
+Aktion, Ziel und gegebenenfalls Prüfkennzeichen; bei redigierten Werten
+die ursprünglichen Planparameter plus Hash verwenden. Die bestehenden
+Freigaben gelten weiterhin.</li>
+<li>Bei HTTP 409 neu planen: der kurze Plan kann abgelaufen, verbraucht
+oder durch eine andere Änderung veraltet sein. Der vollständige Aufruf
+bleibt kompatibel. Unklare Schreibergebnisse im Journal prüfen, nicht
+blind wiederholen.</li>
+</ol>
+<h2 id="vorhandene-frontend-module-migrieren">Vorhandene Frontend-Module
+migrieren</h2>
+<p><code>ha_read_batch</code> → <code>integration</code>,
+<code>domain=frontend_modules</code>, <code>command=@modules</code>
+prüft die vorhandene lokale
+<code>frontend.extra_module_url</code>-Liste. <code>@module_plan</code>
+erwartet <code>old_url</code> und <code>new_url</code>; nur eine
+bestehende URL darf zu einer bereits installierten lokalen
+JavaScript-Datei im selben Verzeichnis migriert werden, wenn die alte
+Datei fehlt oder lediglich der URL-Alias wechselt. Plan einschließlich
+Datei-Prüfsumme prüfen. <code>ha_integration</code> →
+<code>@module_apply</code> mit denselben beiden URLs,
+<code>plan_hash</code>, <code>confirm_third_party_code=true</code> und
+<code>confirm_write=true</code> erst nach ausdrücklicher Zustimmung zur
+Aktivierung des Moduls und geltender Sicherheitsfreigabe. Die
+Konfigurationsdatei wird vor und nach der Änderung geprüft, gesichert
+und exakt rückgelesen. HA wird nicht automatisch neu gestartet.
+Beliebige System-YAML-, Modulinstallation oder URL-Downloads sind
+ausgeschlossen.</p>
+<h2 id="dashboard-aufnahmen">Dashboard-Aufnahmen</h2>
+<p><code>ha_image_read</code> mit <code>operation=inventory</code>
+liefert die lokal erlaubten Aufnahmeziele und Benutzersichten.
+<code>dashboard_render</code> nimmt ein freigegebenes Dashboard auf.
+Optional: <code>view</code>, <code>profile_id</code>, <code>width</code>
+und <code>height</code>, <code>quality</code> (<code>compact</code>,
+<code>standard</code>, <code>detail</code>),
+<code>include_sidebar</code> bei entsprechender Freigabe und
+<code>scroll_y</code>. Wird ein <code>next_scroll_y</code> geliefert,
+fordert die KI den nächsten Abschnitt damit an. Für die Einstellung
+„Nachfragen“ liefert die erste Anfrage eine Freigabe und eine
+<code>capture_request_id</code>. Nach lokaler Bestätigung wird die
+identische Anfrage mit dieser ID wiederholt. Die Bestätigung gilt genau
+einmal, auch wenn die Bildaufnahme fehlschlägt. Die Benutzersicht ist
+eine begrenzte Darstellungsprojektion, kein persönlicher Zugangstoken
+oder allgemeiner Admin-Zugriff. Wenn beim Aufnahmezeitpunkt noch Inhalte
+fehlen, enthält die Antwort <code>capture_status: partial</code> und die
+erkannten Ladehinweise. Die Aufnahme ist dann nicht vollständig. Offene
+oder fehlgeschlagene Historienabfragen können auch Karten außerhalb des
+sichtbaren Ausschnitts betreffen.</p>
+<p>Der aktualisierte Aufnahmedienst liefert optional Zähler für
+Historien-Anfragen (<code>history_requests</code>,
+<code>history_failed</code>, <code>history_pending</code>), blockierte
+Befehlsarten (<code>blocked_command_types</code>), Aufnahmezeit
+(<code>capture_elapsed_ms</code>) und gemessene Peak-Werte des
+Renderer-Cgroups in MiB (<code>sampled_peak_current_mib</code>,
+<code>sampled_peak_working_set_mib</code>,
+<code>sampled_peak_anon_mib</code>). Dies sind reine Diagnosewerte ohne
+Inhalte oder Zugangsdaten, keine Garantie für vollständige Graphen; die
+Speicherpeaks sind Stichproben-Untergrenzen. Schreibende Kartenaufrufe
+bleiben gesperrt.</p>
+<p>Zusätzliche optionale Aufnahme-Diagnosen:
+<code>history_upstream_requests</code> zählt gestartete Weiterleitungen
+vor der HTTP-Deduplizierung, <code>history_peak_inflight</code>
+gleichzeitig gestartete Historienabfragen (maximal drei),
+<code>history_queued</code> noch wartende Abfragen,
+<code>history_deduplicated</code> zusammengefasste identische endliche
+Anfragen, davon <code>history_http_coalesced</code> über die private
+HTTP-Leseschnittstelle. <code>renderer_cpu_time_ms</code>,
+<code>renderer_cpu_avg_millicores</code> und
+<code>renderer_cpu_peak_millicores</code> beziehen sich nur auf den
+Renderer-Cgroup, nicht auf HA Core oder den gesamten Host (1000
+Millicores entsprechen einem CPU-Kern).</p>
+<h2 id="konfigurations-untereinträge">Konfigurations-Untereinträge</h2>
+<p>Ein HA-Konfigurationseintrag kann mehrere Untereinträge besitzen.
+Ermittle zuerst seine genaue <code>entry_id</code>. Über
+<code>ha_read_batch</code> mit <code>type=integration</code>,
+<code>domain=config_subentries</code>, <code>command=@subentries</code>
+und <code>payload={"entry_id":"…","limit":50,"offset":0}</code> werden
+nur ID, Typ und Titel der Untereinträge ausgegeben; Zugangsdaten und
+interne eindeutige Kennungen bleiben verborgen. Zur Umbenennung verwende
+<code>@subentry_plan</code> mit <code>entry_id</code>,
+<code>subentry_id</code> und <code>title</code>, dann
+<code>ha_integration</code> mit <code>@subentry_apply</code>, demselben
+Inhalt, dem zurückgegebenen <code>plan_hash</code> und
+<code>confirm_write=true</code>. Bei einem geänderten Plan muss neu
+geprüft werden. Einrichtung, Neukonfiguration und Löschung von
+Untereinträgen bleiben der HA-Oberfläche vorbehalten.</p>
+<h2 id="kompakte-analysen">Kompakte Analysen</h2>
+<p>Mit <code>ha_read_batch</code> und dem Lesetyp
+<code>state_query</code> kannst du Daten vor der Übertragung filtern,
+gruppieren und zusammenfassen. Beispiel: Anzahl sowie minimaler und
+durchschnittlicher Batteriestand pro Raum in einer einzigen Anfrage.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;state_query&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;domain&quot;</span><span class="fu">:</span> <span class="st">&quot;sensor&quot;</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;where&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;field&quot;</span><span class="fu">:</span> <span class="st">&quot;attributes.device_class&quot;</span><span class="fu">,</span> <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;eq&quot;</span><span class="fu">,</span> <span class="dt">&quot;value&quot;</span><span class="fu">:</span> <span class="st">&quot;battery&quot;</span><span class="fu">}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;aggregates&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;count&quot;</span><span class="fu">,</span> <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;count&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;min&quot;</span><span class="fu">,</span> <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;min&quot;</span><span class="fu">,</span> <span class="dt">&quot;field&quot;</span><span class="fu">:</span> <span class="st">&quot;state&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;average&quot;</span><span class="fu">,</span> <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;avg&quot;</span><span class="fu">,</span> <span class="dt">&quot;field&quot;</span><span class="fu">:</span> <span class="st">&quot;state&quot;</span><span class="fu">}</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;group_by&quot;</span><span class="fu">:</span> <span class="st">&quot;area_name&quot;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Der Server verarbeitet maximal sechs benannte Kennzahlen pro Abfrage.
+<code>count</code> zählt alle passenden Entitäten, die numerisch nicht
+auswertbaren Werte werden bei Summe, Minimum, Maximum und Durchschnitt
+separat ausgewiesen. <code>aggregate</code> bleibt für eine einzelne
+Kennzahl verfügbar; beide Varianten sind nicht gleichzeitig verwendbar.
+Es wird kein beliebiger Python-Code ausgeführt.</p>
+<h2 id="diagnosen">Diagnosen</h2>
+<p>Die folgenden lesenden Integrationsbefehle der Gruppe
+<code>forge_diagnostics</code> lassen sich über
+<code>ha_read_batch</code> mit <code>type=integration</code>,
+<code>domain=forge_diagnostics</code>, <code>command</code> und
+<code>payload</code> aufrufen.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Befehl</th>
+<th>Inhalt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>@mqtt_device</code></td>
+<td>Exakte Geräte-ID aus der HA-Geräteliste; Anzahl
+empfangener/gesendeter Nachrichten und letzte Zeit-/QoS-Metadaten pro
+MQTT-Entität. <code>include_topics=true</code> ergänzt begrenzte
+Topic-Angaben, keine Nachrichtennutzdaten.</td>
+</tr>
+<tr class="even">
+<td><code>@bluetooth_scanners</code></td>
+<td>Aktive Scanner, Typ, Scanmodus und Verbindungsfähigkeit in der
+HA-Integration. Keine Bluetooth-Werbedaten.</td>
+</tr>
+<tr class="odd">
+<td><code>@cloud_status</code></td>
+<td>Anmeldestatus und Verbindungszustand von Home Assistant Link. Keine
+Kontodaten, Domains, Zertifikate oder Einstellungen.</td>
+</tr>
+<tr class="even">
+<td><code>@assist_devices</code></td>
+<td>Assist-Geräte und zugehörige Pipeline-Entitäten.</td>
+</tr>
+<tr class="odd">
+<td><code>@assist_runs</code></td>
+<td>Letzte von HA gespeicherte Ausführungen einer ausgewählten
+<code>pipeline_id</code>.</td>
+</tr>
+<tr class="even">
+<td><code>@assist_run</code></td>
+<td>Ausführungsphasen und Fehlercodes für exakt angegebene
+<code>pipeline_id</code> und <code>run_id</code>, keine gesprochenen
+Texte oder Audioaufnahmen.</td>
+</tr>
+</tbody>
+</table>
+<p>Nicht installierte bzw. nicht geladene Integrationen werden
+ausdrücklich als solche gemeldet. Die meisten Listen unterstützen
+<code>limit</code> und <code>offset</code> (Standard 20, maximal 100).
+Es werden keine Geräte geschaltet, Daten gesendet oder neuen
+Aufnahme-/Abonnementvorgänge gestartet.</p>
+<h2 id="optionale-externe-dienste">Optionale externe Dienste</h2>
+<ul>
+<li><code>ha_z2m_logs</code>: <code>source=auto</code> bevorzugt
+empfangene MQTT-Livemeldungen, <code>source=live</code> liest den
+Speicherpuffer, <code>source=history</code> das Dateilog oder die
+passende HAOS-App. Der Livepuffer hat keinen Historiencursor und liefert
+standardmäßig 25 Meldungen. Empfangszeit, Topic, Verbindungsstatus und
+Zähler helfen, eine leere Meldungsliste einzuordnen. Kein Empfang ist
+kein Beweis für einen Fehler oder eine vollständige Historie.</li>
+<li><code>ha_nodered_read</code>: <code>operation=list</code> liefert
+standardmäßig 100 Knoten; optional <code>query</code>, exakte
+<code>flow_id</code>, <code>offset</code> und <code>limit</code>
+angeben. <code>operation=context_status</code> liest den aktuellen
+Kontextspeicher. <code>runtime_logs</code> verwendet konfigurierte
+Logquellen; <code>null</code> bedeutet einen nicht verifizierten
+Zeitpunkt.</li>
+<li><code>ha_nodered_read</code>: <code>operation=alexa_devices</code>
+startet auf der ersten Seite einen asynchronen
+Provider-Aktualisierungsversuch. <code>query</code> filtert nach Name
+oder Geräte-ID, <code>limit</code> und <code>offset</code> begrenzen die
+Antwort. Weitere Seiten mit <code>next_offset</code> und
+<code>expected_rev=inventory_revision</code> abrufen (gleicher Filter);
+sie lesen den vorhandenen Cache, ohne erneut eine Aktualisierung
+auszulösen. Abweichende Revisionen erfordern eine neue erste Seite. Auch
+noch keinem Flow zugeordnete Geräte werden angezeigt; Cache-Aktualität
+wird nicht garantiert.</li>
+<li><code>ha_nodered</code>: <code>operation=context_persistent</code>,
+<code>context_source</code>, <code>context_store</code> und
+<code>expected_rev</code> aus der Kontextstatusabfrage mit
+ausdrücklicher Bestätigung. Nur bereits eingerichtete persistente
+Speicher, exakter aktueller Stand, eingerichtete Schreibrechte und die
+geltende Update-Freigabe. Keine automatische Wiederholung und kein
+allgemeiner Zugriff auf Kontextwerte.</li>
+</ul>
+<p>Die Befehlsinventur wird innerhalb von Home Assistant aus den
+registrierten WebSocket-Befehlen gelesen. Es werden nur Namen und
+Feldmetadaten ermittelt, keine Befehle ausgeführt. Die automatische
+Zigbee2MQTT-Logauswahl prüft die historische Quelle, wenn im Livefenster
+kein zum Filter passender Eintrag vorliegt.</p>
+<p>Unabhängige native Recorder-Verlaufsimporte lassen sich nach der
+Vorschau jedes exakten Quelle-/Ziel-Paars über
+<code>ha_write_batch</code> bündeln. Jeder Teilauftrag behält seinen
+bestätigten Hash und die Sicherungsreferenz. Nutze überschaubare
+Teilpakete; die lokale Freigabe bindet die vollständige Reihenfolge.
+Doppelte Ziele werden abgelehnt, bei unbestätigten Ergebnissen stoppt
+der Batch. Ein Recorder-Löschtimeout wird anhand der exakten Metadaten
+nachgeprüft; es wird kein Löschbefehl blind wiederholt.</p>
+</article></main>
+<footer>HA MCP Forge · <a href="installation.html">Installation</a> · <a href="betrieb.html">Verwaltung</a> · <a href="../CONTRIBUTING.html">Mitwirken</a></footer></body></html>

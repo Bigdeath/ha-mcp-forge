@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude | HA MCP Forge (DE)</title>
+<meta name="description" content="Prüfe die Voraussetzungen für Claude und richte die Verbindung über HTTPS und OAuth ein. Der vollständige Ablauf ist noch nicht bestätigt.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/claude.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/claude.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/claude-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/claude.html">
+<link rel="icon" href="../../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="../site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="../../index.html"><img alt="" src="../../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="claude-en.html">English</a></header>
+<main class="layout"><nav aria-label="Dokumentation"><span class="group">Dokumentation</span><a href="../../index.html">Übersicht</a><a href="../forge-user-guide-de.html">Installation &amp; Bedienung</a><a href="../remote-access-de.html">Fernzugriff</a><a href="chatgpt.html">ChatGPT</a><a href="claude.html" aria-current="page">Claude</a><a href="../connections-de.html">Verbindungen</a><a href="../../SECURITY.html">Sicherheit</a><a href="../api.html">Schnittstellen</a><a href="../host-extension.html">Optionale Funktionen</a></nav><article><h1 id="claude-mit-ha-mcp-forge-verbinden">Claude mit HA MCP Forge
+verbinden</h1>
+<p><a href="claude-en.html">English</a> · <a
+href="index.html">KI-Assistenten</a></p>
+<p>Die folgenden Schritte orientieren sich an der <a
+href="https://support.claude.com/de/articles/11175166-erste-schritte-mit-benutzerdefinierten-connectoren-mit-remote-mcp">offiziellen
+Connector-Dokumentation</a>. Eine vollständige reale Verbindung mit
+Claude ist noch nicht bestätigt.</p>
+<ol type="1">
+<li>Lege unter <strong>HA MCP Forge → Einrichtung → KI-Zugänge</strong>
+einen Zugang mit Anbieter Claude an und kopiere die erreichbare
+HTTPS-MCP-Adresse und aktiviere den externen Zugang.</li>
+<li>Öffne in Claude die Connector-Verwaltung und lege einen
+benutzerdefinierten Remote-MCP-Connector an. Gib einen eindeutigen Namen
+und die vollständige MCP-Adresse ein.</li>
+<li>Verwende OAuth mit automatischer Client-Registrierung (DCR), sofern
+angeboten. Falls eine zusätzliche Rückrufadresse erforderlich ist, lasse
+genau die vom Client dokumentierte Adresse unter <strong>HA MCP Forge →
+Clients → Erweiterte OAuth-Einstellungen</strong> zu.</li>
+<li>Melde dich mit dem Anmeldepasswort von HA MCP Forge an und frage
+deine KI nach den eingerichteten Räumen.</li>
+</ol>
+<p><a href="../remote-access-de.html">Netzwerkverbindung
+vorbereiten</a></p>
+</article></main>
+<footer>HA MCP Forge · <a href="../installation.html">Installation</a> · <a href="../betrieb.html">Verwaltung</a> · <a href="../../CONTRIBUTING.html">Mitwirken</a></footer></body></html>

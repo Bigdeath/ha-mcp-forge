@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup &amp; usage | HA MCP Forge (EN)</title>
+<meta name="description" content="Install HA MCP Forge with Marketplace or HACS, connect your first AI assistant and review its permissions.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/forge-user-guide-en.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/forge-user-guide-de.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/forge-user-guide-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/forge-user-guide-de.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="README.en.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="forge-user-guide-de.html">Deutsch</a></header>
+<main class="layout"><nav aria-label="Documentation"><span class="group">Documentation</span><a href="README.en.html">Home</a><a href="forge-user-guide-en.html" aria-current="page">Setup &amp; usage</a><a href="remote-access-en.html">Remote access</a><a href="clients/chatgpt-en.html">ChatGPT</a><a href="clients/claude-en.html">Claude</a><a href="connections-en.html">Connections</a><a href="security-en.html">Security</a><a href="api-en.html">Interface reference</a><a href="host-extension-en.html">Optional features</a></nav><article><h1 id="ha-mcp-forge--setup-and-usage">HA MCP Forge – Setup and
+usage</h1>
+<p>English · <a href="forge-user-guide-de.html">Deutsch</a> · <a
+href="README.en.html">Home</a></p>
+<p>HA MCP Forge is an independent Home Assistant integration with its
+own MCP server. Install it once, connect the AI assistants you choose,
+and manage access and optional services inside Home Assistant.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Home Assistant OS (including Green) or Home Assistant Container with
+a compatible HA version.</li>
+<li>Administrator access to Home Assistant.</li>
+<li>HACS or Marketplace for installation and updates.</li>
+<li>An AI assistant with compatible MCP transport and
+authentication.</li>
+</ul>
+<p><a href="site/compatibility-en.html">Tested versions and installation
+types</a>.</p>
+<h2 id="1-install-ha-mcp-forge">1. Install HA MCP Forge</h2>
+<ol type="1">
+<li>Create a Home Assistant backup using its normal backup feature.</li>
+<li>Open <strong>Marketplace</strong> in Home Assistant and add
+<code>https://github.com/Bigdeath/ha-mcp-forge</code> as an integration
+repository. If you still use HACS, add the same URL under Custom
+repositories as an integration. Install <strong>HA MCP
+Forge</strong>.</li>
+<li>Restart Home Assistant.</li>
+<li>Open <strong>Settings → Devices &amp; services → Add
+integration</strong> and select <strong>HA MCP Forge</strong>.</li>
+<li>Confirm setup as an administrator. HA MCP Forge appears in your
+sidebar. Create an AI access only when you need it. Hide it in HA MCP
+Forge → Settings → Display. Open it again via Settings → Devices &amp;
+services → HA MCP Forge → Configure or <code>/ha-mcp-forge</code>.</li>
+</ol>
+<h2 id="2-connect-an-ai-assistant">2. Connect an AI assistant</h2>
+<p>Open <strong>Setup → AI connections</strong> and create a separate
+access for each assistant. New connections start read-only. Choose the
+transport and provider and reveal only its own credential.</p>
+<p>Under <strong>Setup → AI connections</strong>, reveal and copy the
+credential only for the specific connection you are configuring. OAuth
+credentials and LAN keys are separate from your Home Assistant
+password.</p>
+<p>Choose the <a href="clients/index-en.html">AI assistant guide</a> and,
+if needed, a <a href="remote-access-en.html">remote access method</a>.</p>
+<p><strong>External connection (HTTPS/OAuth):</strong></p>
+<ol type="1">
+<li>Ensure your AI client can reach the displayed HTTPS address. An
+externally hosted AI must be able to reach it from its network. A public
+HA address is not required for purely local use.</li>
+<li>Deliberately enable external access in HA MCP Forge. It is locked by
+default.</li>
+<li>Add the MCP address in your AI assistant as an MCP connection.</li>
+<li>Sign in with OAuth and the OAuth login password. Check the client
+shown on the sign-in page.</li>
+<li>Ask the assistant for a harmless overview or a specific entity state
+to verify the connection.</li>
+</ol>
+<p>Additional OAuth clients may require adding the precise redirect URI
+supplied by that client under <strong>Clients → Advanced OAuth
+settings</strong>. Only compatible HTTPS or fixed HTTP loopback
+redirects are allowed. Removing a redirect revokes affected grants.</p>
+<p><strong>Local connection:</strong> Use authenticated loopback on the
+same Home Assistant network environment. For other devices on your
+private network, trusted HTTPS is preferred. If a local client only
+supports HTTP, explicitly enable the LAN connection with a fixed local
+address, allowed subnet and separate key. HTTP is unencrypted; never
+expose it to the Internet. On HA Container, the address must be
+available on the container network.</p>
+<p>If the connection works, do not set it up again after every update.
+Refresh the client's tool catalog when the MCP tool definitions actually
+change. When an update actually changes the tool definitions or
+contract, a Home Assistant notification and a compact HA MCP Forge
+overview notice appear after restart. Open Setup for the connected
+client's instructions, refresh the tools in affected clients, then
+acknowledge the notice. Ordinary updates do not require
+reauthentication; the first installation only records the comparison
+baseline.</p>
+<h2 id="3-manage-ha-mcp-forge">3. Manage HA MCP Forge</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Section</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Overview</td>
+<td>Request counts, durations, errors and estimated MCP data
+volume.</td>
+</tr>
+<tr class="even">
+<td>Activity</td>
+<td>Trace requests and actual changes, filter and expand details. New
+batches show individual commands and structured targets; free text,
+sensitive parameters and responses are not stored.</td>
+</tr>
+<tr class="odd">
+<td>Approvals</td>
+<td>Review exact requests and decide in Home Assistant repair dialogs or
+optional direct Companion app actions.</td>
+</tr>
+<tr class="even">
+<td>Knowledge</td>
+<td>Search, edit and archive technical notes, decisions and tasks
+locally.</td>
+</tr>
+<tr class="odd">
+<td>Setup</td>
+<td>Connection address, sign-in details and instructions.</td>
+</tr>
+<tr class="even">
+<td>Settings</td>
+<td>Lock external access, revoke clients, rotate keys, configure
+permissions and optional connections.</td>
+</tr>
+</tbody>
+</table>
+<p>Token estimates are based on MCP data volume, not a provider quota or
+billing statement. Actual usage depends on the AI model and
+provider.</p>
+<h3 id="permissions">Permissions</h3>
+<p>Ordinary reads, device control and routine configuration should not
+require constant extra HA MCP Forge approvals. Technical checks remain
+active. Set allow, confirm or block independently for:</p>
+<ul>
+<li>Home Assistant restart</li>
+<li>Host restart</li>
+<li>Individual service restart</li>
+<li>Updates to installed components</li>
+<li>Install new components</li>
+<li>Destructive operations, data migrations and restores</li>
+<li>Access and security</li>
+</ul>
+<p>Approvals are bound to an exact request. Changed targets or content
+need fresh review. All seven critical groups require confirmation by
+default on new installations; existing settings are preserved during
+upgrades.</p>
+<p>Under <strong>Setup → AI connections</strong>, manage access
+permissions. Under <strong>Clients</strong>, select read-only or read
+and write and confirm the change. Save the display name and optional
+exact-entity restrictions separately. Revoked clients must sign in
+again. Rotating the OAuth password revokes previous OAuth grants.
+External access can be locked without disabling local administration or
+Home Assistant.</p>
+<p><strong>Restart after an update:</strong> this separate setting
+allows only a proven required HA restart after an authorized update of
+an existing integration. It does not authorize new installations or host
+restarts.</p>
+<p>A HA MCP Forge access device disabled in Home Assistant also blocks
+its MCP access. Its own access setting remains unchanged. Re-enabling
+the device removes only the additional Home Assistant block. An access
+locked in HA MCP Forge remains locked.</p>
+<h3 id="knowledge-and-notifications">Knowledge and notifications</h3>
+<p>HA MCP Forge stores technical knowledge locally inside Home
+Assistant. Compatible AI clients can search relevant entries and
+retrieve full details only when needed. It is not automatic full chat
+history. Notes, decisions, tasks and resolved problems are separate
+categories. Knowledge does not expire automatically. Status badges and
+page controls are available above and below the list. Under Clean up
+knowledge, archive completed or all active entries. Archived entries
+remain restorable; only a separately confirmed action permanently
+empties the archive. Do not store passwords or credentials.</p>
+<p>The overview shows the response time of today’s last ten requests and
+the current month average. A badge on <strong>Approvals</strong> shows
+pending requests. Search and filter the history by outcome, client and
+time range; expand entries for full details. Knowledge defaults to open,
+active entries. Pending critical approvals appear as Home Assistant
+repair dialogs. In <strong>Notifications</strong>, turn Home Assistant
+hints on or off, select an active administrator Home Assistant app phone
+for direct approvals, and optionally select another configured
+notification service such as Gotify for informational alerts. Only that
+device receives Approve, Decline and Details actions. Each decision
+applies to the exact pending request. The HA web notification drawer
+itself does not support direct action buttons. No automatic
+notifications to other devices.</p>
+<h2 id="4-optional-connections">4. Optional connections</h2>
+<p>No optional services are needed for the regular Home Assistant
+connection.</p>
+<ul>
+<li><p><strong>Node-RED:</strong> Test the existing service and provide
+its username/password or API token if required. Read and write
+capability depends on its configured permissions.</p></li>
+<li><p><strong>Zigbee2MQTT:</strong> Read recent messages through the
+existing HA MQTT connection. In Settings → Optional connections, adjust
+the MQTT base topic (default: <code>zigbee2mqtt</code>) or leave it
+empty to disable live logging. At most 500 entries remain in memory for
+up to one hour, without Recorder writes. Use available HAOS app logs or
+a read-only log directory for older or debug messages not published on
+MQTT. <a href="host-extension-en.html">More about external
+logs</a>.</p></li>
+<li><p><strong>Node-RED logs:</strong> Recent logs are available for a
+verified matching HAOS app. An external Node-RED can optionally mount an
+intended text log read-only into HA at
+<code>/config/nodered/log/node-red.log</code>. No Docker socket access.
+Without local log-text permission only timestamp/level metadata is
+returned; precise time filtering requires actual UTC timestamps.
+<strong>Additional diagnostics:</strong> inspect MQTT device metadata,
+Bluetooth scanners, Home Assistant Link and Assist runs. MQTT payloads,
+voice transcripts and account data are excluded. See the <a
+href="api-en.html">interface reference</a>.</p></li>
+<li><p><strong>Node-RED package updates:</strong> Select installed
+public npm packages under Optional connections. Bounded asynchronous
+version checks run every six hours by default. Updates appear in the
+normal HA updates list; install consciously using the palette manager or
+a confirmed HA MCP Forge package plan, never automatically. For the HA
+WebSocket package, <code>context_status</code> reads the existing
+context store and <code>context_persistent</code> can switch to an
+already configured persistent store after exact revision and
+confirmation. HA MCP Forge does not edit Node-RED settings.js
+automatically.</p></li>
+<li><p><strong>Matter Hub:</strong> Configure a reachable service with
+suitable credentials. HA MCP Forge reads bridges, compatibility
+warnings, diagnostics, mappings and logs and proposes corrections. It
+does not directly change the bridge.</p></li>
+<li><p><strong>go2rtc:</strong> Configure the internal address and
+authentication if needed. Approve the registered stream names the AI may
+retrieve JPEG stills from.</p></li>
+</ul>
+<h3 id="cameras-and-dashboard-captures">Cameras and dashboard
+captures</h3>
+<p>Under <strong>Image permissions</strong>, explicitly select eligible
+cameras, image sources, dashboard views and captures. Devices disabled
+in Home Assistant are marked “HA disabled”. Detected go2rtc streams must
+be verified before approval. Select Open to jump directly to a
+dashboard. A dashboard capture contains visible content, potentially
+including personal data. Subviews have independent permissions.</p>
+<p>Install and start the <a
+href="host-extension-en.html#dashboard-captures">optional rendering
+service</a>, then connect it directly in Image permissions. HA MCP Forge
+can automatically capture approved dashboards on request.</p>
+<p>For troubleshooting, select a user perspective. Each dashboard or
+view can be blocked, ask for approval, or be permanently allowed for
+that profile. Profiles are blocked by default. The sidebar can be
+separately approved. The capture uses the selected profile’s language
+and display preferences. Even an approved administrator view uses
+temporary read-only access. Profiles with individually restricted entity
+permissions are not emulated. Features that require real administrator
+privileges may differ.</p>
+<p>The assistant can request desktop, tablet, mobile or a custom
+resolution between 320 × 320 and 2560 × 1440. Image quality controls
+JPEG compression; width and height independently set the resolution.
+Long dashboards are requested in consecutive image sections.</p>
+<h2 id="5-updates-and-removal">5. Updates and removal</h2>
+<p>Update a HACS or Marketplace managed component through the same
+installation manager. Home Assistant tells you when a restart is
+necessary. Wait for any active backup to finish first. Open HA MCP Forge
+again after the restart. Only if the old version is still displayed,
+reload without the browser cache.</p>
+<p>To uninstall, select whether HA MCP Forge-owned data should be
+retained under <strong>Settings → Removal</strong>, then remove the
+integration in Home Assistant. MCP credentials are revoked. Other Home
+Assistant configuration is unaffected. Remove the component files
+through your installation manager afterwards.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li>Cannot connect? Check the external access lock, endpoint
+reachability and precise redirect URI.</li>
+<li>Requests arrive but writes are not executed? Check approvals and
+access permissions.</li>
+<li>Missing an optional service? Configure it under Settings and verify
+reachability and permissions.</li>
+<li>Uncertain writes are listed in the journal. HA MCP Forge can review
+conclusive cases against the audit and current state. Acknowledgment
+neither repeats the operation nor declares unverified success.</li>
+</ul>
+<p><a href="README.en.html">Home</a> · <a
+href="../SECURITY.html">Security</a> · <a
+href="host-extension-en.html">External logs and image sources</a></p>
+<ul>
+<li><a href="connections-en.html">Connections, endpoints and server
+ID</a></li>
+</ul>
+</article></main>
+<footer>HA MCP Forge · <a href="site/compatibility-en.html">Compatibility</a> · <a href="site/changes-en.html">Release notes</a></footer></body></html>

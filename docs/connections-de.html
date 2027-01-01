@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbindungen | HA MCP Forge (DE)</title>
+<meta name="description" content="Finde die passende Adresse für eine KI auf demselben Gerät, im Heimnetz oder über das Internet.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/connections-de.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/connections-de.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/connections-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/connections-de.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="../index.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="connections-en.html">English</a></header>
+<main class="layout"><nav aria-label="Dokumentation"><span class="group">Dokumentation</span><a href="../index.html">Übersicht</a><a href="forge-user-guide-de.html">Installation &amp; Bedienung</a><a href="remote-access-de.html">Fernzugriff</a><a href="clients/chatgpt.html">ChatGPT</a><a href="clients/claude.html">Claude</a><a href="connections-de.html" aria-current="page">Verbindungen</a><a href="../SECURITY.html">Sicherheit</a><a href="api.html">Schnittstellen</a><a href="host-extension.html">Optionale Funktionen</a></nav><article><h1 id="ha-mcp-forge-verstehen-verbindungen-und-endpunkte">HA MCP Forge
+verstehen: Verbindungen und Endpunkte</h1>
+<p>Deutsch · <a href="connections-en.html">English</a> · <a
+href="../index.html">Startseite</a></p>
+<p>HA MCP Forge ist der MCP-Server. Dein KI-Assistent verbindet sich mit
+HA MCP Forge; HA MCP Forge spricht intern mit Home Assistant über dessen
+vorhandene Schnittstellen. Der HA-Core-MCP-Server ist nicht
+erforderlich.</p>
+<h2 id="welche-adresse-brauche-ich">Welche Adresse brauche ich?</h2>
+<p>Übernimm immer die echte Adresse aus <strong>HA MCP Forge →
+Einrichtung</strong>. Lege für jede KI einen eigenen Zugang an; jede
+Verbindung hat ein eigenes Passwort oder einen eigenen Schlüssel, eine
+eigene Sperre und unabhängige Lese- bzw. Schreibrechte. Pro Zugang
+können kritische Aktionen außerdem separat eingeschränkt werden. Die
+strengere gemeinsame oder individuelle Regel gilt. Die folgenden
+Adressen sind bewusst nur Beispiele. Alle sind voneinander zu
+unterscheiden.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Verbindung</th>
+<th>Beispiel</th>
+<th>Wofür</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MCP-Zugang über HA-HTTPS</td>
+<td><code>https://ha.example/api/ha_mcp_forge/mcp</code></td>
+<td>Für externe oder lokale HTTPS-fähige KI-Assistenten, OAuth. Nutzt
+den bestehenden HTTPS-Zugang zu HA, keine zusätzliche öffentliche
+Portfreigabe.</td>
+</tr>
+<tr class="even">
+<td>Lokaler MCP-Zugang</td>
+<td><code>http://127.0.0.1:8485/mcp</code></td>
+<td>Nur innerhalb desselben HA-Netzwerkbereichs (bei Docker meist nur im
+HA-Container). Separater lokaler Bearer-Schlüssel; Port kann geändert
+werden. Nicht vom Internet aus erreichbar machen.</td>
+</tr>
+<tr class="odd">
+<td>Optionaler privater LAN-Zugang</td>
+<td><code>http://&lt;lokale-IP&gt;:&lt;LAN-Port&gt;/mcp</code></td>
+<td>Für ausdrücklich aktivierte, kompatible LAN-Clients mit separatem
+LAN-Schlüssel. Unverschlüsselt; nur für das konfigurierte private
+Subnetz.</td>
+</tr>
+<tr class="even">
+<td>HA MCP Forge-Verwaltung</td>
+<td><code>https://ha.example/ha-mcp-forge</code></td>
+<td>In der HA-Seitenleiste für Administratoren, nicht als MCP-URL im
+KI-Assistenten eintragen.</td>
+</tr>
+</tbody>
+</table>
+<p><a href="remote-access-de.html">Fernzugriff nach
+Netzwerksituation</a>.</p>
+<p>Bei einem Cloud-KI-Assistenten muss die MCP-HTTPS-Adresse vom Client
+erreichbar sein. Bei einer rein lokalen KI muss sie nicht öffentlich
+erreichbar sein. Für privaten HTTP-LAN-Zugriff gelten die in HA MCP
+Forge festgelegte lokale Bind-Adresse, das Subnetz und der getrennte
+Schlüssel. TLS-Zertifikate nicht ignorieren.</p>
+<p>In Docker-Host-Netzwerken kann der private LAN-Zugang an der
+tatsächlich erreichbaren Host-IP bereitgestellt werden. In
+Docker-Bridge-Netzen ist die Container-IP die Bind-Adresse; ein
+gezieltes Portmapping und das passende aus Sicht des Containers
+sichtbare Quellnetz sind nötig. HAOS-Apps haben ebenfalls getrennte
+Netzwerkbereiche. Bevorzuge eine erreichbare HTTPS-Adresse; öffne den
+Loopback-Port niemals im Internet. mDNS-Namen helfen nur bei der
+Namensauflösung, nicht beim Freigeben eines Ports.</p>
+<h2 id="oauth--was-passiert-im-hintergrund">OAuth – was passiert im
+Hintergrund?</h2>
+<p>Der MCP-Endpunkt ist für KI-Anfragen und Werkzeuge zuständig. OAuth
+ist die Anmeldung, damit ein Client einen HA MCP Forge-Zugriff erhält.
+Bei einem kompatiblen Client ist nur die MCP-Adresse einzutragen.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Protokoll-Endpunkt der Integration</th>
+<th>Funktion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/api/ha_mcp_forge/mcp</code></td>
+<td>MCP Streamable HTTP, Initialisierung, Werkzeuge, Aufrufe</td>
+</tr>
+<tr class="even">
+<td><code>/.well-known/oauth-protected-resource/api/ha_mcp_forge/mcp</code></td>
+<td>Geschützte Ressource und zuständiger OAuth-Server</td>
+</tr>
+<tr class="odd">
+<td><code>/.well-known/oauth-authorization-server/api/ha_mcp_forge</code></td>
+<td>Metadaten des OAuth-Servers und seine konkreten Endpunkte</td>
+</tr>
+<tr class="even">
+<td><code>/api/ha_mcp_forge/oauth/register</code></td>
+<td>Client-Registrierung mit erlaubter Rückrufadresse</td>
+</tr>
+<tr class="odd">
+<td><code>/api/ha_mcp_forge/oauth/authorize</code></td>
+<td>Browser-Anmeldung bei einer gültigen Anfrage, keine frei aufrufbare
+Startseite</td>
+</tr>
+<tr class="even">
+<td><code>/api/ha_mcp_forge/oauth/token</code></td>
+<td>Token-Austausch/Erneuerung im Client, kein manuelles
+Passwortfeld</td>
+</tr>
+</tbody>
+</table>
+<p>Die gültigen Endpunkte stehen in den vom tatsächlichen Server
+gelieferten Metadaten. Weitere kompatible Clients können die exakte
+Rückrufadresse in den Einstellungen hinzufügen.</p>
+<h2 id="ip-schutz-nach-ki-assistent">IP-Schutz nach KI-Assistent</h2>
+<p>Für ChatGPT werden die <a
+href="https://developers.openai.com/api/docs/guides/ip-addresses">offiziellen
+Connector-Netze</a> automatisch aktualisiert. Claude verwendet seine <a
+href="https://platform.claude.com/docs/en/api/ip-addresses">veröffentlichten
+Connector-Netze</a>. Die geprüfte Rückrufadresse bestimmt den Anbieter.
+Bei Registrierung, Token-Austausch, Token-Erneuerung und MCP muss die
+Quell-IP zum jeweiligen Anbieter passen. Das Anmeldefenster kann vom
+eigenen Browser geöffnet werden. OAuth bleibt unabhängig von der
+IP-Prüfung erforderlich.</p>
+<p>Andere KI-Assistenten werden zunächst an ihre bei der Registrierung
+ermittelte IP gebunden. Unter <strong>Clients</strong> können
+Administratoren für den jeweiligen Client eigene IP-Adressen und
+CIDR-Netze erlauben. Die bestehenden lokalen und privaten LAN-Zugänge
+werden getrennt geprüft. Wenn sich die IP eines anderen Clients ändert,
+passe seine Netze an oder registriere ihn neu.</p>
+<p>Ein Reverse-Proxy muss die echte Quell-IP vertrauenswürdig an Home
+Assistant weitergeben. Konfiguriere ausschließlich tatsächlich
+vertrauenswürdige Proxy-Adressen in Home Assistant. Eine davorliegende
+Firewall darf keine anderen freigegebenen KI-Anbieter blockieren. Wenn
+die OpenAI-Liste vorübergehend nicht abrufbar ist, gilt die letzte
+gültige Liste maximal sieben Tage. Ohne gültige Liste bleibt ChatGPT
+gesperrt. Claude und lokale Zugänge werden dadurch nicht gesperrt.</p>
+<h2
+id="mehrere-home-assistant-systeme-schutz-durch-die-server-id">Mehrere
+Home-Assistant-Systeme: Schutz durch die Server-ID</h2>
+<p>Die Server-ID ist bei Einrichtung und später unter
+Verbindungsparameter ändern frei wählbar. Jede Änderung sperrt die
+externen Zugriffe, widerruft OAuth-Sitzungen und lokale Schlüssel; die
+Clients müssen neu verbunden werden. Die Server-ID ist ein eindeutiger
+technischer Bezeichner deiner HA MCP Forge-Instanz, kein Passwort und
+kein DNS-Name. Der MCP-Client sieht sie in der Werkzeugspezifikation.
+Jeder Tool-Aufruf muss den identischen Wert als
+<code>target_server</code> verwenden. Eine abweichende oder fehlende ID
+wird abgewiesen. So schützt HA MCP Forge davor, versehentlich den
+falschen verbundenen Server anzusteuern.</p>
+<p>Benenne deine KI-Verbindung eindeutig und speichere in den
+Projektanweisungen jeweils die richtige ID:</p>
+<blockquote>
+<p>Für sämtliche HA-Aufgaben in diesem Projekt ausschließlich HA MCP
+Forge mit der Server-ID <code>wohnhaus</code> verwenden. Setze
+<code>target_server</code> bei jedem Aufruf exakt auf
+<code>wohnhaus</code>. Bei einem anderen Server oder abweichender ID
+nicht ausführen.</p>
+</blockquote>
+<p>Für eine zweite Instanz verwende eine andere ID, z. B.
+<code>ferienhaus</code>. Die ID ist ein zusätzlicher
+Fehlbedienungsschutz, kein Ersatz für OAuth, getrennte Zugangsdaten und
+Berechtigungen. Die echte Projektanweisung kannst du in HA MCP Forge
+unter Einrichtung kopieren.</p>
+<h2 id="weitere-informationen">Weitere Informationen</h2>
+<ul>
+<li><a href="forge-user-guide-de.html">Einrichtung und Bedienung</a></li>
+<li><a href="clients/index.html">Anbieterspezifische
+KI-Anleitungen</a></li>
+<li><a href="host-extension.html">Externe Protokolle und
+Bildquellen</a></li>
+</ul>
+</article></main>
+<footer>HA MCP Forge · <a href="installation.html">Installation</a> · <a href="betrieb.html">Verwaltung</a> · <a href="../CONTRIBUTING.html">Mitwirken</a></footer></body></html>

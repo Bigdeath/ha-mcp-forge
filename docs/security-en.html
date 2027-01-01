@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security | HA MCP Forge (EN)</title>
+<meta name="description" content="Choose which data an assistant can read and what it can change. Learn how to disable access and protect your credentials.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/security-en.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/SECURITY.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/security-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/SECURITY.html">
+<link rel="icon" href="../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="README.en.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="../SECURITY.html">Deutsch</a></header>
+<main class="layout"><nav aria-label="Documentation"><span class="group">Documentation</span><a href="README.en.html">Home</a><a href="forge-user-guide-en.html">Setup &amp; usage</a><a href="remote-access-en.html">Remote access</a><a href="clients/chatgpt-en.html">ChatGPT</a><a href="clients/claude-en.html">Claude</a><a href="connections-en.html">Connections</a><a href="security-en.html" aria-current="page">Security</a><a href="api-en.html">Interface reference</a><a href="host-extension-en.html">Optional features</a></nav><article><h1 id="security--ha-mcp-forge">Security – HA MCP Forge</h1>
+<p><a href="../SECURITY.html">Deutsch</a> · <a
+href="README.en.html">Home</a></p>
+<p>You control which AI assistant can access Home Assistant and what it
+may change. These safeguards are not a security certification or a
+substitute for regular backups and good system maintenance.</p>
+<p>Each named AI connection has independent credentials, a pause control
+and a read-only or read/write setting. Administrators may further
+restrict critical action groups for a connection; the stricter shared or
+individual rule applies. A new OAuth registration must use the matching
+individual password and verified provider. Paused or revoked connections
+cannot continue using existing sessions or keys. Credentials never
+appear in diagnostic entities or statistics. For new requests, local
+activity statistics store only bounded, allowlisted structured command
+selectors and targets, never free text, credentials or response content.
+Only human HA administrators can retrieve details.</p>
+<h2 id="access-and-authentication">Access and authentication</h2>
+<ul>
+<li>External access is locked by default. Enable it deliberately and use
+trusted HTTPS. Unencrypted LAN access is restricted to explicitly
+configured private networks.</li>
+<li>OAuth uses a separate sign-in, one-time authorization codes, PKCE
+S256, rotating refresh tokens, and controlled redirect URLs. The server
+ID is an additional protection against accidental calls to another
+instance, not a password.</li>
+<li>Revoke individual connections, restrict read/write permissions or
+allow read-only access to selected entities. Configure image access and
+external services explicitly.</li>
+<li>Data shared with AI providers may be processed by those providers.
+Connect only services you trust.</li>
+</ul>
+<p>Generated login credentials, authorization codes and client
+identifiers are checked server-side for exact permitted formats. SQL
+data values are bound separately from the query. Duplicate form fields,
+malformed URL encoding and oversized requests are rejected. Unexpected
+batch errors do not return internal exception details.</p>
+<p>Compact plans for ordinary automation, script and scene
+creation/update are valid for up to ten minutes and stored only in a
+bounded in-memory cache, scoped to the authenticated connection and
+server. Plans, configuration and file revisions are rechecked before
+execution. Delete, run and protected condition edits are not eligible
+for compact apply. Existing write permissions, approvals and journal
+checks remain effective.</p>
+<h2 id="security-model">Security model</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Boundary</th>
+<th>Safeguard</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Connection</td>
+<td>OAuth, separate local keys, encrypted external transport and
+redirect validation</td>
+</tr>
+<tr class="even">
+<td>Instance</td>
+<td>Every tool request is bound to the exact target server ID</td>
+</tr>
+<tr class="odd">
+<td>Permissions</td>
+<td>Per-client read/write profiles, optional explicit entity scope, six
+critical-action policy groups</td>
+</tr>
+<tr class="even">
+<td>Approval</td>
+<td>Critical decisions originate in local HA administration; changed or
+expired requests require renewed review</td>
+</tr>
+<tr class="odd">
+<td>Replays</td>
+<td>Durable write journal and request identity; uncertain outcomes are
+inspected before any further operation</td>
+</tr>
+<tr class="even">
+<td>Configuration</td>
+<td>Scoped interfaces and paths, rejection of traversal, symlinks and
+protected credential files</td>
+</tr>
+<tr class="odd">
+<td>External services</td>
+<td>Explicitly configured services and operations, not unrestricted
+shell, code execution or Docker socket access</td>
+</tr>
+<tr class="even">
+<td>Images and history</td>
+<td>Explicit image grants, bounded input and responses, time-bounded
+reads and guarded statistics changes</td>
+</tr>
+</tbody>
+</table>
+<p>Home Assistant, local administrators, the host and its installed
+integrations are the trusted computing base. An AI assistant is not
+trusted to approve its own critical requests. Text obtained from devices
+or external services may contain misleading instructions; tool
+authorization remains independent of that text.</p>
+<p>An authorized connection can act within its granted permissions.
+Restrict write and image access to what you actually use. A compromised
+local administrator or AI account cannot be completely contained by an
+additional password prompt.</p>
+<h2 id="isolated-dashboard-captures">Isolated dashboard captures</h2>
+<p>The local renderer exposes no network port. Every approved capture
+uses a temporary private relay with independent read-only authorization.
+The relay rejects disallowed HTTP paths, mutations, redirects and
+non-approved WebSocket commands. Chromium's sandbox remains enabled. If
+network or filesystem isolation cannot be established, captures are
+blocked.</p>
+<p>External OAuth and MCP require HTTPS confirmed by Home Assistant or
+its verified cloud tunnel. The private LAN connection is separate.
+Excessive request rates, concurrent work and slow request bodies are
+bounded.</p>
+<h2 id="changes-and-backups">Changes and backups</h2>
+<p>Critical operations follow the selected local permission policy,
+exact revision-bound plans, approvals, backups when supported and result
+verification. An uncertain operation must be inspected rather than
+repeated blindly. Recorder clear timeouts use exact read-only metadata
+verification and retain the original audit evidence. Local human
+administrators can access bounded history summaries and separately
+requested target details. Not every external device operation can be
+reversed.</p>
+<p>The integration limits file and data access; credentials and
+arbitrary program execution are not offered as generic AI tools. Local
+system and host administrators remain trusted.</p>
+<h2 id="verification-and-limits">Verification and limits</h2>
+<p><a href="security-tests.html#english">Automated security
+verification</a></p>
+<p>Release tests include incorrect target identities, invalid OAuth
+codes, unapproved redirects, unauthorized admin requests, altered
+approval plans and replayed operations. File tests include invalid
+paths, symlinks and protected destinations. Actual installations,
+external services and supported platforms require separate acceptance
+testing.</p>
+<p>A permitted external operation may still fail or have an uncertain
+outcome. Backups and audit records do not guarantee that every external
+side effect is reversible.</p>
+<h2 id="security-updates">Security updates</h2>
+<p>Release checks cover dependencies and runtime packages, including the
+actual locally built optional renderer OS and libraries. High and
+critical findings block release even without a fix. The installed
+browser is separately checked against the official stable channel and
+published NVD findings; this is not exhaustive browser vulnerability
+coverage. Known findings in HA MCP Forge dependencies block releases.
+Image processing uses the FFmpeg binary supplied by Home Assistant with
+fixed local input and output restrictions. Security updates for system
+libraries are supplied by Home Assistant or the operating system. HA MCP
+Forge does not require Pillow.</p>
+<h2 id="report-a-security-issue">Report a security issue</h2>
+<p>Do not publish credentials or operational exploit details in public
+issues. Use private security reporting to contact the maintainers, where
+available, including affected version, feature and reproduction
+conditions without personal data.</p>
+<p><a href="forge-user-guide-en.html">Usage and approvals</a> · <a
+href="remote-access-en.html">Remote access</a></p>
+<h3 id="bounded-external-service-diagnostics">Bounded external service
+diagnostics</h3>
+<p>MQTT live logging subscribes only to the exact configured Zigbee2MQTT
+logging topic through HA's existing MQTT connection. No publish,
+Recorder writes, retained messages or unbounded storage. Returned
+messages are redacted; receipt from the configured broker does not
+authenticate the individual sender. Node-RED package checks disclose
+only selected actually installed public package names to the fixed npm
+registry, not credentials, and never install packages automatically. A
+context store change is bound to the exact current status and an
+existing persistent store. Host log access is limited to intentionally
+supplied files.</p>
+<h2 id="diagnostic-data">Diagnostic data</h2>
+<p>MQTT diagnostics are limited to registered MQTT devices and exclude
+message payloads. Assist diagnostics contain stages, times and error
+codes, never transcripts or audio. Cloud status excludes accounts,
+certificates, domains and preferences. These diagnostic commands do not
+expose arbitrary MQTT publishing or WebSocket execution.</p>
+<p>The local tool-update notice stores release/contract versions, tool
+names and definition hashes only. It never stores credentials, requests
+or responses, and acknowledging it does not change any access
+permission. Only a human Home Assistant administrator can acknowledge
+the notice.</p>
+<p>Existing frontend module URL migration is restricted to an already
+installed local JavaScript file in the same directory and a single
+existing list entry. Activation requires an exact file and configuration
+revision, third-party code consent and the local security policy. No
+generic system YAML access, downloads or automatic restart.</p>
+</article></main>
+<footer>HA MCP Forge · <a href="site/compatibility-en.html">Compatibility</a> · <a href="site/changes-en.html">Release notes</a></footer></body></html>

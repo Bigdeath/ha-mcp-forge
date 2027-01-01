@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude | HA MCP Forge (EN)</title>
+<meta name="description" content="Check the requirements for Claude and set up HTTPS and OAuth. A full sign-in with Claude has yet to be verified.">
+<link rel="canonical" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/claude-en.html"><link rel="alternate" hreflang="de" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/claude.html"><link rel="alternate" hreflang="en" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/claude-en.html"><link rel="alternate" hreflang="x-default" href="https://bigdeath.github.io/ha-mcp-forge/docs/clients/claude.html">
+<link rel="icon" href="../../custom_components/ha_mcp_forge/brand/icon@2x.png"><link rel="stylesheet" href="../site/theme.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
+<body><header><a class="brand" href="../README.en.html"><img alt="" src="../../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
+<a class="language" href="claude.html">Deutsch</a></header>
+<main class="layout"><nav aria-label="Documentation"><span class="group">Documentation</span><a href="../README.en.html">Home</a><a href="../forge-user-guide-en.html">Setup &amp; usage</a><a href="../remote-access-en.html">Remote access</a><a href="chatgpt-en.html">ChatGPT</a><a href="claude-en.html" aria-current="page">Claude</a><a href="../connections-en.html">Connections</a><a href="../security-en.html">Security</a><a href="../api-en.html">Interface reference</a><a href="../host-extension-en.html">Optional features</a></nav><article><h1 id="connect-claude-to-ha-mcp-forge">Connect Claude to HA MCP
+Forge</h1>
+<p><a href="claude.html">Deutsch</a> · <a href="index-en.html">AI
+assistants</a></p>
+<p>These steps are based on the <a
+href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">official
+remote MCP connector documentation</a>. End-to-end compatibility between
+Claude and HA MCP Forge has not yet been confirmed.</p>
+<ol type="1">
+<li>Under <strong>HA MCP Forge → Setup</strong>, copy the reachable
+HTTPS MCP address and enable external access.</li>
+<li>In Claude's connector settings, create a custom remote MCP connector
+with a clear name and the complete MCP address.</li>
+<li>Choose OAuth with DCR if offered. If an additional redirect URI is
+required, allow only its exact documented URL under <strong>HA MCP Forge
+→ Settings → Additional AI clients</strong>.</li>
+<li>Sign in with the HA MCP Forge password and ask your AI which rooms
+are configured.</li>
+</ol>
+<p><a href="../remote-access-en.html">Prepare your network
+connection</a></p>
+</article></main>
+<footer>HA MCP Forge · <a href="../site/compatibility-en.html">Compatibility</a> · <a href="../site/changes-en.html">Release notes</a></footer></body></html>
