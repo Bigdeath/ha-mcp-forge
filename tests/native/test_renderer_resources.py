@@ -92,7 +92,7 @@ fake.now=12;diag={}
 fake.evaluate=lambda *args:{"pending":1,"maps":0}
 with patch.object(mod.time,"monotonic",lambda:fake.now):
     result=mod._settle_visible_cards(fake,42,[],diagnostics=diag)
-assert result["pending"]==1 and 35.99<=fake.now<=36.01 and diag["exit"]=="budget",(fake.now,diag)
+assert result["pending"]==1 and 35.99<=fake.now<=36.01 and diag["exit"]=="budget" and diag["probes"]<=18,(fake.now,diag)
 print("PASS: late visible graph gets time within unchanged 42s deadline; persistent spinner remains partial")
 
 # Exact finite requests can share in-flight results only within one socket.

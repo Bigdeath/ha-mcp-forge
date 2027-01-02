@@ -191,7 +191,7 @@ class LoadingFixture:
         assert "hui-root" in script
         self.calls+=1
         return {"pending":1 if self.calls<3 else 0,"maps":0}
-    def wait_for_timeout(self,ms):assert 0<ms<=600
+    def wait_for_timeout(self,ms):assert 0<ms<=2000
 fixture=LoadingFixture()
 import time
 assert _settle_visible_cards(fixture,time.monotonic()+20,set())=={"pending":0,"maps":0}

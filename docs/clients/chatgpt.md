@@ -6,7 +6,7 @@ Du brauchst ein ChatGPT-Konto, für das benutzerdefinierte MCP-Server verfügbar
 
 ## 1. In Home Assistant vorbereiten
 
-Öffne **HA MCP Forge → Einrichtung → KI-Zugänge**. Lege einen Zugang (HTTPS · OAuth, Anbieter ChatGPT) an. Kopiere die vollständige HTTPS-MCP-Adresse und zeige dessen individuelles Anmeldepasswort an. Aktiviere den externen Zugang. Behandle das Passwort wie ein normales Zugangspasswort.
+Öffne **HA MCP Forge → Einrichtung → Neuen KI-Zugang einrichten**. Lege einen Zugang (HTTPS · OAuth, Anbieter ChatGPT) an. Kopiere die vollständige HTTPS-MCP-Adresse und zeige dessen individuelles Anmeldepasswort an. Aktiviere den externen Zugang. Behandle das Passwort wie ein normales Zugangspasswort.
 
 ## 2. In ChatGPT einrichten
 

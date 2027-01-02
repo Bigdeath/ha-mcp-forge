@@ -10,7 +10,7 @@ Du kannst deine KI bitten, Fehler in Zigbee2MQTT und Node-RED zu untersuchen. We
 
 ### Zigbee2MQTT
 
-- **Aktuelle Meldungen:** HA MCP Forge nutzt die vorhandene MQTT-Verbindung von Home Assistant. Prüfe unter **Einstellungen → Optionale Verbindungen** das Zigbee2MQTT-Basis-Topic (normalerweise `zigbee2mqtt`). Die KI kann nur Meldungen lesen, die tatsächlich über MQTT empfangen wurden.
+- **Aktuelle Meldungen:** HA MCP Forge nutzt die vorhandene MQTT-Verbindung von Home Assistant. Prüfe unter **Optionale Verbindungen** das Zigbee2MQTT-Basis-Topic (normalerweise `zigbee2mqtt`). Die KI kann nur Meldungen lesen, die tatsächlich über MQTT empfangen wurden.
 - **Home Assistant OS:** Ist die passende Zigbee2MQTT-App erkannt und erreichbar, können deren verfügbare Protokolle gelesen werden.
 - **Home Assistant Container:** Wenn du ältere Meldungen benötigst, kannst du den tatsächlichen Zigbee2MQTT-Logordner schreibgeschützt in den Home-Assistant-Container einbinden. Verwende als Ziel den Ordner `/config/zigbee2mqtt/log` (bei einer abweichenden HA-Konfiguration den entsprechenden Unterordner). Der Quellpfad auf deinem Host kann beliebig sein. Zigbee2MQTT muss dort Dateien namens `log.log` oder `log.txt` schreiben; Unterordner werden berücksichtigt.
   Beispiel für die zusätzliche Volume-Zuordnung in deinem vorhandenen Home-Assistant-Stack:
@@ -26,7 +26,21 @@ Du kannst deine KI bitten, Fehler in Zigbee2MQTT und Node-RED zu untersuchen. We
 
 Für eine erkannte und erreichbare Node-RED-App unter Home Assistant OS können aktuelle Protokolle gelesen werden. Bei einer externen Installation kann eine Textlogdatei schreibgeschützt unter `nodered/log/node-red.log` im Home-Assistant-Konfigurationsordner bereitgestellt werden. Node-RED muss diese Datei tatsächlich schreiben. Ohne Freigabe der Protokollinhalte werden nur Zeit- und Meldungsstufen ausgegeben.
 
-HA MCP Forge 4.5.3 erkennt keine beliebigen weiteren Logdateien automatisch. Gib deshalb nur die für diese Funktionen benötigten Logquellen frei, nicht etwa den gesamten Host.
+### Eigene Protokolle
+
+Öffne **Optionale Verbindungen → Freigegebene Protokolle → Protokoll hinzufügen**. Wähle **Erreichbare Dateien suchen**, dann die passende Datei. Der Name ist frei wählbar. Bestätige erst danach die Freigabe. Die Suche ist begrenzt und gibt keine Dateien automatisch frei; alternativ kannst du den vollständigen Pfad innerhalb von Home Assistant angeben.
+
+- **Home Assistant Container:** Wenn die Datei noch nicht erreichbar ist, binde den tatsächlichen Logordner schreibgeschützt in deinen vorhandenen Home-Assistant-Stack ein. Beispiel:
+
+  ```yaml
+  volumes:
+    - /dein/logordner:/config/forge-logs:ro
+  ```
+
+  Ersetze den Quellpfad durch deinen tatsächlichen Logordner. Belasse bestehende Volumes unverändert und erstelle den Container aus dem geänderten Stack neu. Suche anschließend erneut nach erreichbaren Dateien. Der Pfad, den du in HA MCP Forge verwendest, ist der Zielpfad **innerhalb** von Home Assistant, nicht der Host-Pfad.
+- **Home Assistant OS:** App-Protokolle sind normalerweise direkt über die jeweilige App erreichbar. Zusätzlich können einzelne lesbare Dateien in `/config` oder `/share` ausgewählt werden. Beliebige Host-Pfade sind nicht erreichbar.
+
+Bereits eingerichtete Quellen kannst du sperren, wieder erlauben oder entfernen. Die Datei bleibt unverändert. In der Zigbee2MQTT-Karte kannst du gespeicherte Protokolle und Live-Protokolle unabhängig erlauben oder sperren. Explizit freigegebene eigene Dateien werden separat verwaltet. Gib niemals den gesamten Host frei.
 
 ## Dashboard-Aufnahmen
 

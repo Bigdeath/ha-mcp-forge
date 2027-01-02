@@ -345,8 +345,15 @@ async def run(root):
                 def npm(name,tag):
                     seen.append(name);return {"version":"1.1.0"}
                 with patch.object(nr,"settings",lambda _root:{}),patch.object(nr,"native_read",lambda cfg,req:{"modules":[{"name":pkg,"version":"1.0.0"}]}),patch.object(nr,"npm_metadata",npm):
+                    await ws(u,"nodered_update_inventory",False)
+                    inv=await ws(a,"nodered_update_inventory")
+                    assert inv["available"] and next(row for row in inv["modules"] if row["name"]==pkg)["version"]=="1.0.0"
+                    await ws(u,"nodered_update_select",False,module=pkg,enabled=True)
+                    await ws(a,"nodered_update_select",False,module="not-installed",enabled=True)
+                    await ws(a,"nodered_update_select",False,module="node-red",enabled=True)
                     await ws(u,"nodered_update_configure",False,modules=[pkg])
-                    assert (await ws(a,"nodered_update_configure",modules=[pkg]))["modules"]==[pkg]
+                    await ws(a,"nodered_update_configure",modules=[])
+                    assert (await ws(a,"nodered_update_select",module=pkg,enabled=True))["modules"]==[pkg]
                     for _ in range(100):
                         update_states=[s for s in hass.states.async_all("update") if s.attributes.get("title")==pkg]
                         if update_states and update_states[0].state=="on":break
@@ -355,7 +362,7 @@ async def run(root):
                     assert update_states[0].attributes["installed_version"]=="1.0.0"
                     assert update_states[0].attributes["latest_version"]=="1.1.0"
                     assert update_states[0].attributes["supported_features"]==0 and set(seen)=={pkg}
-                    await ws(a,"nodered_update_configure",modules=[])
+                    await ws(a,"nodered_update_select",module=pkg,enabled=False)
                     for _ in range(100):
                         if not hass.states.get(update_states[0].entity_id) or hass.states.get(update_states[0].entity_id).state=="unavailable":break
                         await asyncio.sleep(.05)
@@ -401,6 +408,43 @@ async def run(root):
                 await ws(u,"access_secret",False,client=other,reveal=True)
                 other_auth={"Authorization":"Bearer "+(await ws(a,"access_secret",client=other,reveal=True))["secret"]}
                 assert (await local.post(addr,json=INITIAL,headers=other_auth)).status_code==200
+                # Arbitrary individually approved logs use the existing
+                # authenticated read facade and never disclose paths to MCP.
+                testlog=conf/"fixture-external.log"
+                await hass.async_add_executor_job(testlog.write_text,"first\npassword=do-not-return\nfixture log text\n")
+                await ws(u,"log_candidates",False)
+                candidates=await ws(a,"log_candidates")
+                assert any(row["path"]==str(testlog) for row in candidates["files"]),candidates
+                await ws(u,"log_change",False,operation="add",ident="",name="External fixture",path=str(testlog),confirm=True)
+                await ws(a,"log_change",False,operation="add",ident="",name="External fixture",path=str(testlog),confirm=False)
+                added=await ws(a,"log_change",operation="add",ident="",name="External fixture",path=str(testlog),confirm=True)
+                async def logs(command,payload):
+                    body={"requests":[{"type":"integration","domain":"external_services","command":command,"payload":payload}]}
+                    res=(await local.post(addr,json=tool("ha_read_batch",body),headers=auth)).json()["result"]
+                    return json.loads(res["content"][0]["text"])["results"][0]
+                inventory=(await logs("@log_sources",{}))["result"]["result"]["sources"]
+                assert inventory==[{"id":added["id"],"name":"External fixture","available":True}],inventory
+                result=(await logs("@log_tail",{"id":added["id"],"lines":3}))["result"]["result"]
+                assert result["lines"]==["first","[REDACTED]","fixture log text"],result
+                assert not (await logs("@log_tail",{"id":added["id"],"path":str(testlog)}))["ok"]
+                await ws(a,"log_change",operation="disable",ident=added["id"],name="",path="",confirm=True)
+                assert not (await logs("@log_sources",{}))["result"]["result"]["sources"]
+                assert not (await logs("@log_tail",{"id":added["id"]}))["ok"]
+                await ws(a,"log_change",operation="enable",ident=added["id"],name="",path="",confirm=True)
+                assert (await logs("@log_tail",{"id":added["id"]}))["ok"]
+                await ws(u,"z2m_log_set",False,source="history",enabled=False,confirm=True)
+                await ws(a,"z2m_log_set",False,source="history",enabled=False,confirm=False)
+                await ws(a,"z2m_log_set",source="history",enabled=False,confirm=True)
+                await ws(a,"z2m_log_set",source="live",enabled=False,confirm=True)
+                for src in ("history","live","auto"):
+                    reply=(await local.post(addr,json=tool("ha_z2m_logs",{"source":src,"lines":1}),headers=auth)).json()["result"]
+                    assert reply.get("isError"),reply
+                await ws(a,"z2m_log_set",source="history",enabled=True,confirm=True)
+                await ws(a,"z2m_log_set",source="live",enabled=True,confirm=True)
+                await ws(a,"log_change",operation="remove",ident=added["id"],name="",path="",confirm=True)
+                assert not (await logs("@log_tail",{"id":added["id"]}))["ok"]
+                assert await hass.async_add_executor_job(testlog.exists)
+                print("PASS: actual HA admin-approved individual log read, redaction, path override denial and revocation without deleting log",flush=True)
                 # Disable the actual HA service/device, not the Forge access switch.
                 from homeassistant.helpers import device_registry as dr
                 device_registry=dr.async_get(hass);identifier=("ha_mcp_forge",entry.entry_id+"_access_"+other)
@@ -441,14 +485,35 @@ async def run(root):
                 write=tool("ha_service",{"domain":"input_boolean","service":"toggle","target":{"entity_id":"input_boolean.forge_test"}},"fixture-local-read-only")
                 assert (await local.post(addr,json=write,headers=other_auth)).json()["result"]["isError"]
                 await ws(a,"access_change",client=other,label="Fixture local assistant",enabled=True,read_only=False)
+                # Actual state attribution, not merely an internal audit label.
+                target="input_boolean.forge_test"
+                async def actor_write(headers,service,oid,label):
+                    result=(await local.post(addr,json=tool("ha_service",{
+                        "domain":"input_boolean","service":service,"target":{"entity_id":target}},oid),headers=headers)).json()
+                    assert not result["result"]["isError"],result
+                    actor_id=hass.states.get(target).context.user_id
+                    actor=await hass.auth.async_get_user(actor_id)
+                    assert actor and actor.name==label and actor.system_generated and actor.local_only and not actor.credentials
+                    assert not actor.refresh_tokens, "Request credential was not retired"
+                    return actor_id
+                first_actor=await actor_write(auth,"turn_on","fixture-actor-one","Fixture local primary")
+                second_actor=await actor_write(other_auth,"turn_off","fixture-actor-two","Fixture local assistant")
+                assert first_actor!=second_actor
+                await ws(a,"access_change",client=other,label="Fixture renamed assistant",enabled=True,read_only=False)
+                assert (await actor_write(other_auth,"turn_on","fixture-actor-rename","Fixture renamed assistant"))==second_actor
+                assert (await actor_write(auth,"turn_off","fixture-actor-restore","Fixture local primary"))==first_actor
+                print("PASS: real HA entity state context identifies the exact named access; distinct credentials and rename lifecycle",flush=True)
                 await ws(a,"access_risk",client=other,group="restart",mode="block")
                 preview=tool("ha_integration",{"domain":"homeassistant","command":"@critical_prepare","payload":{"action":"restart"},"confirm_write":False},"fixture-local-restart-policy")
                 blocked=(await local.post(addr,json=preview,headers=other_auth)).json()["result"]
                 assert "blocked" in json.dumps(blocked).lower(),blocked
-                await ws(a,"access_change",client=other,label="Fixture local assistant",enabled=False,read_only=False)
+                await ws(a,"access_change",client=other,label="Fixture renamed assistant",enabled=False,read_only=False)
                 assert (await local.post(addr,json=INITIAL,headers=other_auth)).status_code==401
                 assert (await local.post(addr,json=INITIAL,headers=auth)).status_code==200
                 await ws(a,"access_reset",client=other,operation="remove",confirm=True)
+                retired=await hass.auth.async_get_user(second_actor)
+                assert retired and retired.name=="Fixture renamed assistant" and not retired.is_active and not retired.refresh_tokens and not retired.is_admin
+
                 print("PASS: real independent local credential, read-only, scoped critical block, pause/removal and other access unaffected",flush=True)
                 await hass.async_add_executor_job(entry.runtime_data.state().telemetry.queue.join)
                 await entry.runtime_data.diagnostics.async_refresh()
@@ -1726,25 +1791,31 @@ async def run(root):
                 admin_user=next(user for user in await hass.auth.async_get_users() if user.name=="Admin")
                 regular_user=next(user for user in await hass.auth.async_get_users() if user.name=="Regular")
                 original_targets=notify.mobile_targets
-                async def fake_targets(hass):return {"fixture-mobile":{"id":"fixture-mobile","title":"Fixture phone","service":"forge_fixture_mobile","user_id":admin_user.id}}
+                async def fake_targets(hass):return {"fixture-mobile":{"id":"fixture-mobile","title":"Fixture phone","service":"mobile_app_forge_fixture","user_id":admin_user.id},"fixture-mobile-2":{"id":"fixture-mobile-2","title":"Second phone","service":"mobile_app_forge_fixture2","user_id":admin_user.id}}
                 sent_notifications=[];other_notifications=[]
                 async def fake_other(call):other_notifications.append(dict(call.data))
                 hass.services.async_register("notify","fixture_gotify",fake_other)
-                async def fake_push(call):sent_notifications.append(call.data)
-                hass.services.async_register("notify","forge_fixture_mobile",fake_push)
+                async def fake_push(call):sent_notifications.append((call.service,dict(call.data)))
+                hass.services.async_register("notify","mobile_app_forge_fixture",fake_push)
+                hass.services.async_register("notify","mobile_app_forge_fixture2",fake_push)
+                hass.services.async_register("notify","fixture_other",fake_other)
                 notify.mobile_targets=fake_targets
                 try:
                     options=await ws(a,"approval_notify",selected="fixture-mobile",other_selected="service:fixture_gotify",confirm=True)
-                    assert options["selected"]=="fixture-mobile" and options["other_selected"]=="service:fixture_gotify"
+                    assert options["selected_devices"]==["fixture-mobile"] and options["other_selected_targets"]==["service:fixture_gotify"]
+                    await ws(u,"approval_notify",False,selected_devices=["fixture-mobile","fixture-mobile-2"],confirm=True)
+                    await ws(a,"approval_notify",False,selected_devices=["fixture-mobile","missing"],confirm=True)
+                    options=await ws(a,"approval_notify",selected_devices=["fixture-mobile","fixture-mobile-2"],other_selected_targets=["service:fixture_gotify","service:fixture_other"],confirm=True)
+                    assert len(options["selected_devices"])==len(options["other_selected_targets"])==2 and all(not row["id"].startswith("service:mobile_app_") for row in options["other_targets"])
                     await ws(a,"approval_notify",False,other_selected="service:notify",confirm=True)
                     r=await local.post(addr,json=tool("ha_integration",{"domain":"homeassistant","command":"@critical_prepare","payload":{"action":"restart"},"confirm_write":False},"fixture-mobile-approval-plan"),headers=auth)
                     assert not r.json()["result"]["isError"],r.text
                     for _ in range(40):
-                        if sent_notifications and other_notifications:break
+                        if len(sent_notifications)>=2 and len(other_notifications)>=2:break
                         await asyncio.sleep(.1)
-                    assert sent_notifications,"No push fixture notification"
-                    assert len(other_notifications)==1 and set(other_notifications[0])=={"message"},other_notifications
-                    actions=sent_notifications[0]["data"]["actions"];assert len(actions)==3 and actions[2]["uri"].endswith("tab=approvals")
+                    assert len(sent_notifications)==2,"Missing push fixture notification"
+                    assert len(other_notifications)==2 and all(set(x)=={"message"} for x in other_notifications),other_notifications
+                    actions=sent_notifications[0][1]["data"]["actions"];assert actions[0]["action"]!=sent_notifications[1][1]["data"]["actions"][0]["action"];assert len(actions)==3 and actions[2]["uri"].endswith("tab=approvals")
                     action=actions[0]["action"]
                     pending=(await ws(a,"risk"))["pending"]
                     selected=next(x for x in pending if x["state"]=="pending")
@@ -1757,14 +1828,21 @@ async def run(root):
                         await asyncio.sleep(.1)
                     assert next(x for x in (await ws(a,"risk"))["pending"] if x["id"]==selected["id"])["state"]=="approved"
                     # A second action cannot change the approved request.
-                    hass.bus.async_fire("mobile_app_notification_action",{"action":actions[1]["action"]},EventOrigin.remote,Context(user_id=admin_user.id))
+                    hass.bus.async_fire("mobile_app_notification_action",{"action":sent_notifications[1][1]["data"]["actions"][1]["action"]},EventOrigin.remote,Context(user_id=admin_user.id))
                     await asyncio.sleep(.15)
                     assert next(x for x in (await ws(a,"risk"))["pending"] if x["id"]==selected["id"])["state"]=="approved"
-                    await ws(a,"approval_notify",selected="",other_selected="",confirm=True)
-                    print("PASS: optional Companion action fixture via actual HA event bus, selected admin, wrong user denied, one-use decision, details link",flush=True)
+                    for _ in range(30):
+                        if len([v for v in sent_notifications if v[1].get("message")=="clear_notification"])==2:break
+                        await asyncio.sleep(.1)
+                    clears=[(service,v) for service,v in sent_notifications if v.get("message")=="clear_notification"]
+                    assert {service for service,v in clears}=={"mobile_app_forge_fixture","mobile_app_forge_fixture2"} and all(v["data"]["tag"]=="forge_approval_"+selected["id"] for _,v in clears)
+                    await ws(a,"approval_notify",selected_devices=[],other_selected_targets=[],confirm=True)
+                    print("PASS: multiple Companion devices, first valid decision wins, both exact notification tags cleared; multiple informational destinations",flush=True)
                 finally:
                     notify.mobile_targets=original_targets
-                    hass.services.async_remove("notify","forge_fixture_mobile")
+                    hass.services.async_remove("notify","mobile_app_forge_fixture")
+                    hass.services.async_remove("notify","mobile_app_forge_fixture2")
+                    hass.services.async_remove("notify","fixture_other")
                 for _ in range(10):
                     stats=await ws(a,"metrics",period="minute",limit=60)
                     if stats.get("total") and stats["total"]["count"]>=4:break
@@ -1809,7 +1887,13 @@ async def run(root):
                 for _ in range(100):
                     if (await ws(a,"status"))["network_status"]["chatgpt_ready"]:break
                     await asyncio.sleep(.05)
-                assert (await ws(a,"status"))["network_status"]["chatgpt_ready"]
+                net_status=(await ws(a,"status"))["network_status"]
+                assert net_status["chatgpt_ready"] and net_status["chatgpt_checked"]>0
+                await ws(u,"provider_networks",False,provider="chatgpt")
+                await ws(a,"provider_networks",False,provider="unknown")
+                assert len((await ws(a,"provider_networks",provider="chatgpt"))["networks"])==net_status["chatgpt_count"]
+                cnet=await ws(a,"provider_networks",provider="claude")
+                assert cnet["ready"] and len(cnet["networks"])==net_status["claude_count"]==2 and cnet["checked"] is None and cnet["verified_date"]
                 cloud_peer={"X-Forwarded-For":"8.8.8.8"}
                 claude_peer={"X-Forwarded-For":"160.79.104.1"}
                 callback="https://chatgpt.com/connector_platform_oauth_redirect";verifier="v"*64
@@ -2133,6 +2217,22 @@ async def run(root):
                     finally:
                         manager.last_event=previous
                     print("PASS: actual admin repairs button survives consecutive updates, reconfirms changed version, backup blocks it, regular user denied",flush=True)
+                # The verified manual updater's marker must yield a real
+                # entry in Repairs even on Core with a global restart flag.
+                manual_manifest=conf/"custom_components"/"ha_mcp_forge"/"manifest.json"
+                manual_marker=conf/restart_notice.MANUAL_MARKER
+                def prepare_manual_marker():
+                    data=json.loads(manual_manifest.read_text());data["version"]="4.99.100"
+                    manual_manifest.write_text(json.dumps(data))
+                    manual_marker.write_text("4.99.100\n");manual_marker.chmod(0o600)
+                await hass.async_add_executor_job(prepare_manual_marker)
+                dispatch_before=len(restart_dispatch)
+                assert await restart_notice.create_restart_issue(hass,"4.99.100")
+                repair=issue_get(hass).async_get_issue("ha_mcp_forge",restart_notice.ISSUE_ID)
+                assert repair and repair.is_fixable and repair.translation_placeholders["version"]=="4.99.100"
+                assert len(restart_dispatch)==dispatch_before
+                await hass.async_add_executor_job(manual_marker.unlink)
+                print("PASS: verified manual update marker produces standard native Repairs item, no automatic restart",flush=True)
                 assert repository.pending_restart
                 issues=issue_get(hass).issues
                 store_domain="hacs" if hacs_fixture else "marketplace"

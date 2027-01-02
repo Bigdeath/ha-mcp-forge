@@ -80,3 +80,7 @@ Unavailable integrations report their actual status. Lists generally support `li
 Command discovery reads registered WebSocket command names and field metadata inside Home Assistant without executing commands. Automatic Zigbee2MQTT log selection checks the history source when the live window contains no entry matching the filters.
 
 Independent Recorder history imports can use `ha_write_batch` after previewing each exact source/target pair. Each child retains its confirmed hash and backup reference. Use reasonably sized batches; approval binds the complete sequence. Duplicate destinations are rejected and an uncertain result stops further writes. A Recorder clear timeout is checked against exact metadata without repeating the deletion.
+
+### Approved logs
+
+Use `ha_read_batch` with `type: integration`, `domain: external_services` and the read command `@log_sources`. `@log_tail` takes the ID of an approved file and optional `lines` (1–200) and `search`. It reads a bounded recent file window; `truncated` indicates additional or shortened data. Only a Home Assistant administrator can approve files. For `type: system_log`, the default returns the message and essential metadata without stack traces; `summary_only: false` returns the complete entries. Blocked custom sources are not listed and cannot be read using their previous IDs. Administrators can independently block saved and live Zigbee2MQTT logs.

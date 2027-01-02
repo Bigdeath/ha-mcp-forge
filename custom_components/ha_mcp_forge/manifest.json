@@ -1,7 +1,7 @@
 {
   "domain": "ha_mcp_forge",
   "name": "HA MCP Forge",
-  "version": "4.5.3",
+  "version": "4.5.6",
   "config_flow": true,
   "documentation": "https://github.com/Bigdeath/ha-mcp-forge",
   "codeowners": [

@@ -7,7 +7,7 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 PANEL_PATH = "ha-mcp-forge"
 ASSET_PATH = "/api/ha_mcp_forge_panel"
-ASSET_VERSION = "4.5.3"
+ASSET_VERSION = "4.5.6"
 SIDEBAR_OPTION = "show_in_sidebar"
 
 

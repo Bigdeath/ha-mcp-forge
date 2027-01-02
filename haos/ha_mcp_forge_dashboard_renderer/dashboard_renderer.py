@@ -376,27 +376,46 @@ def _settle_visible_cards(page,deadline,map_success,pending_templates=(),*,max_s
     until=min(deadline-CAPTURE_RESERVE_SECONDS,time.monotonic()+max_seconds)
     def probe():
         if cdp is None:return page.evaluate(_VISIBLE_READINESS,geometry) if geometry is not None else page.evaluate(_VISIBLE_READINESS)
-        left=deadline-time.monotonic()
-        if left<=2:raise RenderError("Dashboard rendering deadline exceeded","capture")
-        options={**(geometry or {}),"budget_ms":180,"geometry_only":time.monotonic()>=until}
-        return _bounded_dom_probe(cdp,_VISIBLE_READINESS,options,min(DOM_PROBE_TIMEOUT_MS,(left-2)*1000))
+        left=until-time.monotonic()
+        if left<=0:raise RenderError("Dashboard DOM probe exceeded its budget","capture")
+        options={**(geometry or {}),"budget_ms":180,"geometry_only":False}
+        return _bounded_dom_probe(cdp,_VISIBLE_READINESS,options,min(DOM_PROBE_TIMEOUT_MS,left*1000))
     probe_count=probe_ms=0
     def sampled_probe():
         nonlocal probe_count,probe_ms
-        before=time.monotonic();result=probe()
-        probe_count+=1;probe_ms+=round((time.monotonic()-before)*1000)
-        return result
-    status=sampled_probe()
+        before=time.monotonic()
+        try:return probe()
+        finally:
+            probe_count+=1;probe_ms+=round((time.monotonic()-before)*1000)
+    status={"pending":1,"maps":0,"clip":None}
     reason="budget"
+    interval=600
     while time.monotonic()<until:
-        maps_ready=not status["maps"] or any(re.search(r"/(?:vector|raster)/",path) for path in map_success)
-        if not status["pending"] and maps_ready and not pending_templates and (geometry is None or status.get("clip")):
-            reason="visible_ready";break
-        remaining=until-time.monotonic()
-        if remaining<=0:break
-        page.wait_for_timeout(min(600,max(1,int(remaining*1000))))
-        if time.monotonic()>=until:break  # preserve the last valid observation; no late deep probe
-        status=sampled_probe()
+        before=time.monotonic()
+        try:
+            sample=sampled_probe()
+        except RenderError as exc:
+            if "probe exceeded its budget" not in str(exc):raise
+            # A timeout is not evidence that a card is ready. Preserve the
+            # last observed geometry; final capture still revalidates it.
+            status={**status,"pending":max(1,status["pending"])}
+            interval=2000
+        else:
+            maps_ready=not sample["maps"] or any(re.search(r"/(?:vector|raster)/",path) for path in map_success)
+            if not sample["pending"] and maps_ready and not pending_templates and (geometry is None or sample.get("clip")):
+                status=sample;reason="visible_ready";break
+            # Avoid repeatedly traversing an unchanged, graph-heavy DOM.
+            # Reset when the visible loading count improves, back off when
+            # no progress occurs or renderer evaluation is expensive.
+            slow=time.monotonic()-before>.3
+            if slow:interval=2000
+            elif sample["pending"]==status["pending"]:interval=min(1800,interval+300)
+            else:interval=600
+            status=sample
+        left=until-time.monotonic()
+        if left<=0:break
+        page.wait_for_timeout(min(interval,max(1,int(left*1000))))
+
     if diagnostics is not None:diagnostics.update(probes=probe_count,probe_wall_ms=probe_ms,exit=reason,pending=status["pending"])
     return status
 

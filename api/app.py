@@ -311,9 +311,17 @@ def safe_path(relative_path: str) -> Path:
     return path
 
 
+def _ha_token():
+    if __package__:
+        from .risk_policy import HA_ACTOR_TOKEN
+    else:
+        from risk_policy import HA_ACTOR_TOKEN
+    return HA_ACTOR_TOKEN.get() or HA_TOKEN
+
+
 def ha_headers() -> dict[str, str]:
     return {
-        "Authorization": f"Bearer {HA_TOKEN}",
+        "Authorization": f"Bearer {_ha_token()}",
         "Content-Type": "application/json",
     }
 
@@ -444,6 +452,7 @@ def _ha_http_response(
             HA_URL + endpoint,
             json=data,
             params=params,
+            headers=ha_headers(),
             timeout=timeout,
         )
     except httpx.RequestError as exc:
@@ -528,12 +537,14 @@ class _HAWebSocketSlot:
         self.index = index
         self.ws = None
         self.next_id = 1
+        self.auth_identity = None
         self.connect_count = 0
         self.last_used = time.monotonic()
 
     def close(self) -> None:
         ws = self.ws
         self.ws = None
+        self.auth_identity = None
         if ws is not None:
             try:
                 ws.close()
@@ -549,7 +560,8 @@ class _HAWebSocketSlot:
                 ws.close()
             finally:
                 raise RuntimeError(f"Unexpected WebSocket greeting: {hello}")
-        ws.send(json.dumps({"type": "auth", "access_token": HA_TOKEN}))
+        token = _ha_token()
+        ws.send(json.dumps({"type": "auth", "access_token": token}))
         auth = json.loads(ws.recv())
         if auth.get("type") != "auth_ok":
             try:
@@ -557,6 +569,7 @@ class _HAWebSocketSlot:
             finally:
                 raise RuntimeError(f"Home Assistant WebSocket authentication failed: {auth}")
         self.ws = ws
+        self.auth_identity = hashlib.sha256(token.encode()).digest()
         self.connect_count += 1
         self.last_used = time.monotonic()
 
@@ -567,7 +580,7 @@ class _HAWebSocketSlot:
             try:
                 # Retire idle sockets before sending an operation, never after
                 # a potentially committed write. Avoid stale HA TCP sessions.
-                if self.ws is not None and time.monotonic() - self.last_used > 60:
+                if self.ws is not None and (time.monotonic() - self.last_used > 60 or self.auth_identity != hashlib.sha256(_ha_token().encode()).digest()):
                     self.close()
                 if self.ws is None:
                     self._connect(timeout)
@@ -758,6 +771,9 @@ def _ha_ws_command_uncached(command: dict[str, Any], timeout: float = 60):
             _HA_WS_METRICS["failures"] += 1
         raise HTTPException(502, f"Home Assistant WebSocket error: {exc}")
     finally:
+        # Never retain an authenticated client-write socket for other requests.
+        if _ha_token() != HA_TOKEN:
+            slot.close()
         _HA_WS_POOL.put(slot)
 
 
@@ -1626,8 +1642,8 @@ def _integration_function_catalog(*, domain: str | None = None, q: str | None = 
             from .supervisor_apps import function_descriptor
         else:
             from supervisor_apps import function_descriptor
-        row = function_descriptor()
-        functions = [row] if _catalog_matches(row, [part.casefold() for part in (q or "").split() if part]) else []
+        functions = [row for row in [function_descriptor(), *_external_log_descriptors()]
+                     if _catalog_matches(row, [part.casefold() for part in (q or "").split() if part])]
         return {"mode": "functions", "functions": functions, "total_count": len(functions), "metadata_grants_access": False}
     if domain == "matter_hub":
         if __package__:
@@ -3263,6 +3279,16 @@ def _integration_execute(
             if not getattr(app.state,"critical_policy",None):raise HTTPException(409,"Set up Forge local administration to manage critical changes")
         return _native_management().execute(domain,command_type,payload or {},confirm_write,require_read)
     if domain == "external_services":
+        if command_type in {"@log_sources","@log_tail"}:
+            if confirm_write:raise HTTPException(403,"External logs are read-only")
+            try:
+                if command_type=="@log_sources":
+                    if payload:raise ValueError("Unexpected log inventory payload")
+                    result={"sources":service_admin.log_sources(BACKUP_ROOT)}
+                else:result=service_admin.log_tail(BACKUP_ROOT,payload or {},_redact_known_secrets,_SENSITIVE_TEXT_RE)
+            except PermissionError:raise HTTPException(403,"Log source not approved")
+            except (OSError,ValueError,TypeError,KeyError):raise HTTPException(422,"Log source unavailable or invalid request")
+            return {"status":"ok","domain":domain,"command":command_type,"access":"read","result":result}
         if __package__:
             from .supervisor_apps import COMMAND, discover
         else:
@@ -3957,7 +3983,7 @@ def text_hash(value: str) -> str:
 
 
 def _redact_known_secrets(value: str) -> str:
-    for secret in (API_KEY, HA_TOKEN, instance_settings.get("MCP_OAUTH_LOGIN_SECRET", ""),
+    for secret in (API_KEY, HA_TOKEN, _ha_token(), instance_settings.get("MCP_OAUTH_LOGIN_SECRET", ""),
                    instance_settings.get("MCP_FORGE_NATIVE_KEY", ""), instance_settings.get("MATTER_HUB_PASSWORD", ""),
                    instance_settings.get("MCP_LOCAL_KEY",""),instance_settings.get("MCP_LAN_KEY",""),getattr(app.state,"lan_mcp_key",""),getattr(app.state,"effective_oauth_secret","")):
         if secret:
@@ -4527,7 +4553,7 @@ def get_integrations(
             from .supervisor_apps import function_descriptor
         else:
             from supervisor_apps import function_descriptor
-        return {"domain": domain, "configured": None, "read_only": True, "commands": [function_descriptor()]}
+        return {"domain": domain, "configured": None, "read_only": True, "commands": [function_descriptor(), *_external_log_descriptors()]}
     if domain == "matter_hub":
         if __package__:
             from .matter_hub import descriptor
@@ -11905,7 +11931,7 @@ def manage_plugin_config(request: PluginConfigRequest):
 
                     ws.send(json.dumps({
                         "type": "auth",
-                        "access_token": HA_TOKEN,
+                        "access_token": _ha_token(),
                     }))
 
                     auth_text = _safe_ws_text(ws.recv())
@@ -13769,6 +13795,16 @@ def _batch_summary(kind: str, value: Any) -> Any:
         "search_states": ("entity_id", "state", "friendly_name", "match_type", "similarity"),
         "calendar": ("entity_id","name","summary","start","end","uid","recurrence_id"),
     }
+    if kind == "system_log" and isinstance(value, dict):
+        out = {k: value[k] for k in fields[kind] if k in value}
+        message = value.get("message")
+        if isinstance(message, list):
+            message = next((v for v in reversed(message) if isinstance(v, str)), "")
+        if isinstance(message, str):
+            out["message"] = message[:600]
+            if len(message) > 600:
+                out["message_truncated"] = True
+        return out
     keys = fields.get(kind)
     if keys and isinstance(value, dict):
         return {key: value[key] for key in keys if key in value}
@@ -13780,7 +13816,7 @@ def _batch_prepare_value(item: dict[str, Any], value: Any):
     kind = item["type"]
     params = _batch_parameters(item)
     summary = _batch_bool(params, "summary_only", kind in {
-        "todo", "traces", "trace", "history", "entity_registry", "devices", "labels", "floors", "audit", "search_states", "services", "calendar", "blueprints", "backups",
+        "todo", "traces", "trace", "history", "entity_registry", "devices", "labels", "floors", "audit", "search_states", "services", "calendar", "blueprints", "backups", "system_log",
     })
     if kind == "audit" and params.get("event_id") and "summary_only" not in params:
         summary = False
@@ -14259,7 +14295,10 @@ def _ha_supervisor_log_tail(slug,count):
 
 @app.post("/ha/zigbee2mqtt/logs", dependencies=[Depends(authorize)], include_in_schema=False)
 def zigbee2mqtt_logs(request: Z2MLogRequest):
-    live=getattr(app.state,"z2m_live_logs",None)
+    policy=service_admin.z2m_log_policy(BACKUP_ROOT)
+    if request.source=="live" and not policy["live"]:raise HTTPException(403,"Live Zigbee2MQTT logs disabled")
+    if (request.source=="history" or request.cursor or request.app_slug) and not policy["history"]:raise HTTPException(403,"Saved Zigbee2MQTT logs disabled")
+    live=getattr(app.state,"z2m_live_logs",None) if policy["live"] else None
     if request.source=="live" and (request.cursor or request.app_slug):
         raise HTTPException(422,"Live MQTT logs do not support file cursors or Supervisor app selection")
     recent=None
@@ -14271,6 +14310,11 @@ def zigbee2mqtt_logs(request: Z2MLogRequest):
                 return recent
         elif request.source=="live":
             return {"status":"unavailable","source":"zigbee2mqtt-mqtt-live","lines":[],"returned":0,"coverage_complete":False}
+    if not policy["history"]:
+        if recent is not None:
+            recent["lines"]=[_redact_known_secrets(line) for line in recent["lines"]];recent["history_available"]=False
+            return recent
+        raise HTTPException(403,"Saved Zigbee2MQTT logs disabled")
     if __package__:
         from . import host_extension_client
     else:
@@ -15944,8 +15988,34 @@ app.state.admin_image_snapshot=admin_image_snapshot
 
 
 
+def _external_log_descriptors():
+    return [{"domain":"external_services","name":name,"transport":"integration_read",
+             "evidence":"locally_approved_log_file","access":"read","required_fields":required,
+             "optional_fields":optional,"call":{"type":"integration","domain":"external_services","command":name}}
+            for name,required,optional in (("@log_sources",[],[]),("@log_tail",["id"],["lines","search"]))]
+
+
+def admin_log_change(action,ident,name,path):
+    result=service_admin.log_change(BACKUP_ROOT,action,ident,name,path)
+    audit_event("external_log_approval",result["id"],"verified",{"operation":action},durable=True)
+    return result
+
+
+app.state.admin_log_change=admin_log_change
+app.state.admin_log_candidates=lambda:service_admin.log_candidates(BACKUP_ROOT,CONFIG_ROOT)
+app.state.admin_z2m_log_policy=lambda:service_admin.z2m_log_policy(BACKUP_ROOT)
+
+def admin_z2m_log_set(source,enabled):
+    value=service_admin.z2m_log_set(BACKUP_ROOT,source,enabled)
+    audit_event("z2m_log_access",source,"verified",{"enabled":enabled},durable=True)
+    return value
+app.state.admin_z2m_log_set=admin_z2m_log_set
+
+
 def admin_service_inventory():
     result=service_admin.inventory(BACKUP_ROOT,lambda:ha_request("GET","/api/config",timeout=10),ha_ws_command,CONFIG_ROOT)
+    result["external_logs"]=service_admin.log_sources(BACKUP_ROOT,admin=True)
+    result["z2m_log_policy"]=service_admin.z2m_log_policy(BACKUP_ROOT)
     if __package__:
         from . import image_access as ia
     else:

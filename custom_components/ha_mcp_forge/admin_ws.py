@@ -27,6 +27,7 @@ def register_admin(hass):
         fn=websocket_api.websocket_command(schema)(websocket_api.require_admin(websocket_api.async_response(command)))
         websocket_api.async_register_command(hass,fn)
     add("status","status",{})
+    add("provider_networks","provider_networks",{vol.Required("provider"):vol.In(("chatgpt","claude"))},("provider",))
     add("sidebar_set","sidebar_set",{vol.Required("visible"):bool},("visible",))
     add("tool_contract_acknowledge","tool_contract_acknowledge",{vol.Required("notice_id"):vol.Match(r"^[a-f0-9]{64}$")},("notice_id",))
     add("metrics","metrics",{vol.Optional("period",default="minute"):vol.In(("second","minute","hour","day","week","month")),vol.Optional("limit",default=60):vol.All(int,vol.Range(min=1,max=500)),vol.Optional("include_recent",default=True):bool,vol.Optional("time_zone",default=None):vol.Any(None,vol.All(str,vol.Length(min=1,max=80)))},("period","limit","include_recent","time_zone"))
@@ -71,9 +72,14 @@ def register_admin(hass):
     add("image_change","image_change",{vol.Required("category"):vol.In(("entities","dashboards","screenshots","assets","dashboard_views","screenshot_views","go2rtc_streams")),vol.Required("target"):vol.All(str,vol.Length(max=512)),vol.Required("enabled"):bool,vol.Required("confirm"):bool},("category","target","enabled"),"confirm")
     add("knowledge","knowledge",{vol.Required("operation"):vol.In(("status","list","get","plan","apply","cleanup_preview","cleanup_apply")),vol.Required("payload"):dict,vol.Optional("confirm",default=False):bool},("operation","payload","confirm"))
     add("services","services",{})
+    add("log_candidates","log_candidates",{})
+    add("z2m_log_set","z2m_log_set",{vol.Required("source"):vol.In(("history","live")),vol.Required("enabled"):bool,vol.Required("confirm"):bool},("source","enabled"),"confirm")
+    add("log_change","log_change",{vol.Required("operation"):vol.In(("add","remove","enable","disable")),vol.Required("ident"):str,vol.Required("name"):str,vol.Required("path"):str,vol.Required("confirm"):bool},("operation","ident","name","path"),"confirm")
     add("pair_renderer","pair_renderer",{vol.Required("confirm"):bool},(),"confirm")
     add("start_renderer","start_renderer",{vol.Required("confirm"):bool},(),"confirm")
-    add("nodered_update_configure","nodered_update_configure",{vol.Required("modules"):vol.All([str],vol.Length(max=12))},("modules",))
+    add("nodered_update_inventory","nodered_update_inventory",{})
+    add("nodered_update_select","nodered_update_select",{vol.Required("module"):vol.All(str,vol.Length(max=128)),vol.Required("enabled"):bool},("module","enabled"))
+    add("nodered_update_configure","nodered_update_configure",{vol.Required("modules"):vol.All([str],vol.Length(max=128))},("modules",))
     add("z2m_mqtt_configure","z2m_mqtt_configure",{vol.Required("base_topic"):vol.All(str,vol.Length(max=160))},("base_topic",))
     add("service_configure","service_configure",{vol.Required("name"):vol.In(("nodered","matter_hub","host_extension","go2rtc")),vol.Required("fields"):dict},("name","fields"))
     add("service_disconnect","service_disconnect",{vol.Required("name"):vol.In(("nodered","matter_hub","host_extension","go2rtc")),vol.Required("confirm"):bool},("name",),"confirm")
@@ -82,7 +88,7 @@ def register_admin(hass):
     add("activity_page","activity_page",{vol.Optional("limit",default=50):vol.All(int,vol.Range(min=1,max=100)),vol.Optional("before_id",default=None):vol.Any(None,vol.All(int,vol.Range(min=1,max=2**63-1))),vol.Optional("client",default=None):vol.Any(None,str),vol.Optional("access",default="all"):vol.In(("all","read","write","error")),vol.Optional("query",default=""):vol.All(str,vol.Length(max=128))},("limit","before_id","client","access","query"))
     add("journal_snapshot","journal_snapshot",{})
     add("journal_review","journal_review",{vol.Required("key"):vol.All(str,vol.Match(r"^[a-f0-9]{64}$")),vol.Required("confirm"):bool},("key",),"confirm")
-    @websocket_api.websocket_command({vol.Required("type"):"ha_mcp_forge/native_approval_notify",vol.Optional("selected"):str,vol.Optional("sidebar"):bool,vol.Optional("other_selected"):vol.All(str,vol.Length(max=140)),vol.Optional("confirm",default=False):bool})
+    @websocket_api.websocket_command({vol.Required("type"):"ha_mcp_forge/native_approval_notify",vol.Optional("selected"):str,vol.Optional("selected_devices"):vol.All([vol.All(str,vol.Length(min=1,max=140))],vol.Length(max=32)),vol.Optional("sidebar"):bool,vol.Optional("other_selected"):vol.All(str,vol.Length(max=140)),vol.Optional("other_selected_targets"):vol.All([vol.All(str,vol.Length(min=1,max=140))],vol.Length(max=32)),vol.Optional("confirm",default=False):bool})
     @websocket_api.require_admin
     @websocket_api.async_response
     async def approval_notify(hass,connection,msg):
@@ -92,9 +98,9 @@ def register_admin(hass):
         try:
             entries=hass.config_entries.async_entries(DOMAIN)
             if len(entries)!=1:raise ValueError
-            if "selected" in msg or "sidebar" in msg or "other_selected" in msg:
+            if any(key in msg for key in ("selected","sidebar","other_selected","selected_devices","other_selected_targets")):
                 if msg["confirm"] is not True:raise ValueError
-                result=await notification_set(hass,entries[0],msg.get("selected"),msg.get("sidebar"),msg.get("other_selected"))
+                result=await notification_set(hass,entries[0],msg.get("selected"),msg.get("sidebar"),msg.get("other_selected"),msg.get("selected_devices"),msg.get("other_selected_targets"))
             else:result=await notification_options(hass,entries[0])
             connection.send_result(msg["id"],result)
         except Exception:connection.send_error(msg["id"],"not_available","Approval notification settings unavailable")

@@ -1,5 +1,5 @@
 name: HA MCP Forge Dashboard Renderer
-version: "0.1.14"
+version: "0.1.15"
 slug: ha_mcp_forge_dashboard_renderer
 description: Automatische Aufnahmen freigegebener Dashboards für HA MCP Forge.
 arch:

@@ -217,16 +217,18 @@ class TelemetryStore:
             # A partial-hour start uses retained minutes, never a guessed count.
             def since_start(start):
                 boundary=((start+3599)//3600)*3600
-                if boundary!=start and (start%60 or start<now-KEEP["minute"]):return None,None
-                n,total_duration=c.execute("SELECT COALESCE(SUM(count),0),COALESCE(SUM(duration_sum),0) FROM aggregate WHERE client='*' AND period='hour' AND stamp>=?",(boundary,)).fetchone()
+                if boundary!=start and (start%60 or start<now-KEEP["minute"]):return None,None,None,None
+                columns="COALESCE(SUM(count),0),COALESCE(SUM(duration_sum),0),COALESCE(SUM(estimated_input),0),COALESCE(SUM(estimated_output),0)"
+                values=c.execute(f"SELECT {columns} FROM aggregate WHERE client='*' AND period='hour' AND stamp>=?",(boundary,)).fetchone()
                 if boundary!=start:
-                    extra_count,extra_sum=c.execute("SELECT COALESCE(SUM(count),0),COALESCE(SUM(duration_sum),0) FROM aggregate WHERE client='*' AND period='minute' AND stamp>=? AND stamp<?",(start,boundary)).fetchone()
-                    n+=extra_count;total_duration+=extra_sum
-                return n,total_duration
+                    extra=c.execute(f"SELECT {columns} FROM aggregate WHERE client='*' AND period='minute' AND stamp>=? AND stamp<?",(start,boundary)).fetchone()
+                    values=tuple(a+b for a,b in zip(values,extra))
+                return values
             week_start=int((local-timedelta(days=local.weekday())).replace(hour=0,minute=0,second=0,microsecond=0).timestamp())
-            rates["day"],_=since_start(midnight)
-            rates["week"],_=since_start(week_start)
-            month_count,month_sum=since_start(month_start)
+            rates["day"],*_=since_start(midnight)
+            rates["week"],*_=since_start(week_start)
+            month_count,month_sum,month_input,month_output=since_start(month_start)
+            month_tokens={"estimated_input":month_input,"estimated_output":month_output}
             rates["month"]=month_count
             latency["month"]={"count":month_count or 0,"mean":month_sum/month_count if month_count else None}
             bucket_stamps=None
@@ -272,7 +274,7 @@ class TelemetryStore:
                 clients=[dict(r) for r in c.execute("""SELECT client,SUM(count) count,SUM(failures) failures,
                   SUM(estimated_input) estimated_input,SUM(estimated_output) estimated_output FROM aggregate
                   WHERE client!='*' AND period=? AND stamp>=? GROUP BY client ORDER BY count DESC LIMIT 100""",(period,cutoff))]
-        return {"period":period,"series":series,"bucket_stamps":bucket_stamps,"total":total,"latency":latency,"recent":recent,"rates":rates,"window_clients":clients,
+        return {"period":period,"series":series,"bucket_stamps":bucket_stamps,"total":total,"month_tokens":month_tokens,"latency":latency,"recent":recent,"rates":rates,"window_clients":clients,
                 "status":{"dropped":self.dropped,"error":self.error},"estimation":"wire_bytes_divided_by_4_not_model_usage"}
     def access_counts(self):
         """One bounded aggregate query, plus retained last successful request."""

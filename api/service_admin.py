@@ -175,3 +175,175 @@ def pair_local_renderer(root):
         if proof.get("dashboard_rendering_available") is not True or proof.get("dashboard_private_relay") is not True or proof.get("dashboard_security_status")!="isolated":raise ValueError("Local dashboard renderer security prerequisites unavailable")
         _atomic_json(path,cfg)
         return {"configured":True,"dashboard_rendering_available":True}
+
+# Individually selected, read-only log files. The MCP side gets an opaque ID,
+# never a path expansion or permission to select another file.
+LOG_LIMIT=32
+LOG_BYTES=128*1024
+
+def _log_config(root):
+    path=Path(root).parent/"external-logs.json"
+    raw=_read(path)
+    rows=json.loads(raw) if raw else {}
+    import re
+    if not isinstance(rows,dict) or len(rows)>LOG_LIMIT or any(
+        not re.fullmatch(r"[a-f0-9]{20}",key) or not isinstance(row,dict) or set(row) not in ({"name","path"},{"name","path","enabled"}) or type(row.get("enabled",True)) is not bool or
+        not isinstance(row["name"],str) or not isinstance(row["path"],str) for key,row in rows.items()
+    ):raise ValueError("Invalid log sources")
+    return path,rows
+
+def _open_log(value):
+    import re
+    if not isinstance(value,str) or len(value)>1024 or any(ord(c)<32 for c in value) or not value.startswith("/"):
+        raise ValueError("Absolute log file path required")
+    parts=value.split("/")[1:]
+    if not parts or any(not part or part.startswith(".") for part in parts) or parts[0] in {"proc","sys","dev","run"}:
+        raise ValueError("Unsafe log path")
+    name=parts[-1]
+    if not (re.fullmatch(r".+\.(?:log|txt)(?:\.[0-9]+)?",name,re.I) or name in {"syslog","messages","authlog"}):
+        raise ValueError("Select an individual text log file")
+    if any(re.search(r"(?i)(?:password|passwd|secret|credential|private[_-]?key|token|shadow|authorized_keys)",part) for part in parts):
+        raise ValueError("Sensitive file is not a log source")
+    fd=os.open("/",os.O_RDONLY|os.O_DIRECTORY)
+    try:
+        for part in parts[:-1]:
+            child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=fd)
+            os.close(fd);fd=child
+        result=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=fd)
+        info=os.fstat(result)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1:
+            os.close(result);raise ValueError("Regular log file required")
+        return result
+    finally:os.close(fd)
+
+def log_candidates(root,config_root,share_root=Path("/share")):
+    """List safe file names only for the local administrator on demand."""
+    import re
+    approved={row["path"] for row in log_sources(root,admin=True)}
+    found=[];seen=set();remaining=4000;deadline=time.monotonic()+1.5;truncated=False
+    deny_dirs={"ssh","secrets","credentials","backups","backup","custom_components","www","deps","blueprints","tts","media"}
+    def walk(fd,parent,depth):
+        nonlocal remaining,truncated
+        if remaining<=0 or len(found)>=100 or time.monotonic()>deadline:
+            truncated=True;return
+        children=[]
+        try:
+            with os.scandir(fd) as entries:
+                for entry in entries:
+                    remaining-=1
+                    if remaining<0 or len(found)>=100 or time.monotonic()>deadline:
+                        truncated=True;break
+                    name=entry.name;path=str(parent/name)
+                    if name.startswith(".") or name.casefold() in deny_dirs or re.search(r"(?i)(?:password|passwd|secret|credential|private[_-]?key|token|shadow|authorized_keys)",name):continue
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            if depth<5:children.append(name)
+                            else:truncated=True
+                        elif entry.is_file(follow_symlinks=False) and (re.fullmatch(r".+\.log(?:\.[0-9]+)?",name,re.I) or re.fullmatch(r"log\.txt(?:\.[0-9]+)?",name,re.I) or name in {"syslog","messages","authlog"} or ("forge-logs" in parent.parts and re.fullmatch(r".+\.txt(?:\.[0-9]+)?",name,re.I))):
+                            if path in approved or path in seen:continue
+                            log_fd=_open_log(path);os.close(log_fd)
+                            seen.add(path);found.append({"path":path,"name":name})
+                    except (OSError,ValueError):continue
+            # Prefer files in the current directory before descending.
+            for name in sorted(children,key=lambda x:(x not in {"forge-logs","zigbee2mqtt","nodered","log","logs"},x.casefold())):
+                if remaining<=0 or len(found)>=100 or time.monotonic()>deadline:
+                    truncated=True;break
+                try:
+                    child=os.open(name,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=fd)
+                    try:walk(child,parent/name,depth+1)
+                    finally:os.close(child)
+                except OSError:continue
+        except OSError:pass
+    for base in dict.fromkeys((Path(config_root),Path(share_root),Path("/z2m-logs"))):
+        # Traverse each parent without symlinks, including the scan root.
+        try:
+            if not base.is_absolute() or base==Path("/"):continue
+            fd=os.open("/",os.O_RDONLY|os.O_DIRECTORY)
+            try:
+                for part in base.parts[1:]:
+                    child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=fd)
+                    os.close(fd);fd=child
+                walk(fd,base,0)
+            finally:os.close(fd)
+        except OSError:continue
+    return {"files":sorted(found,key=lambda row:row["path"].casefold()),"truncated":truncated}
+
+
+def z2m_log_policy(root):
+    # Missing policy preserves existing installations. Invalid policy fails closed.
+    try:
+        raw=_read(Path(root).parent/"z2m-log-policy.json")
+        value=json.loads(raw) if raw is not None else {"history":True,"live":True}
+        if set(value)!={"history","live"} or any(type(v) is not bool for v in value.values()):raise ValueError
+        return value
+    except (OSError,ValueError,TypeError,AttributeError):return {"history":False,"live":False}
+
+
+def z2m_log_set(root,source,enabled):
+    if source not in {"history","live"} or type(enabled) is not bool:raise ValueError("Invalid log setting")
+    with LOCK:
+        value=z2m_log_policy(root);value[source]=enabled
+        _atomic_json(Path(root).parent/"z2m-log-policy.json",value)
+        return value
+
+
+def log_sources(root,*,admin=False):
+    with LOCK:
+        _,rows=_log_config(root)
+        result=[]
+        for ident,row in sorted(rows.items()):
+            if not admin and not row.get("enabled",True):continue
+            available=False
+            try:
+                fd=_open_log(row["path"]);os.close(fd);available=True
+            except (OSError,ValueError):pass
+            result.append({"id":ident,"name":row["name"],"available":available,**({"path":row["path"],"enabled":row.get("enabled",True)} if admin else {})})
+        return result
+
+def log_change(root,action,ident,name,path):
+    import secrets
+    with LOCK:
+        file,rows=_log_config(root)
+        if action=="add":
+            if ident or not isinstance(name,str) or not 1<=len(name.strip())<=80 or any(ord(c)<32 for c in name) or len(rows)>=LOG_LIMIT:
+                raise ValueError("Invalid log source")
+            fd=_open_log(path)
+            os.close(fd)
+            if any(row["path"]==path for row in rows.values()):raise ValueError("Log source already approved")
+            ident=secrets.token_hex(10)
+            rows[ident]={"name":name.strip(),"path":path,"enabled":True}
+        elif action in {"enable","disable"}:
+            if name or path or ident not in rows:raise ValueError("Unknown log source")
+            rows[ident]["enabled"]=action=="enable"
+        elif action=="remove":
+            if name or path or ident not in rows:raise ValueError("Unknown log source")
+            del rows[ident]
+        else:raise ValueError("Invalid log operation")
+        _atomic_json(file,rows)
+        return {"id":ident,"operation":action}
+
+def log_tail(root,payload,redact,secret_marker):
+    if not isinstance(payload,dict) or set(payload)-{"id","lines","search"}:
+        raise ValueError("Invalid log request")
+    ident=payload.get("id")
+    lines=payload.get("lines",30);needle=payload.get("search","")
+    if not isinstance(ident,str) or type(lines) is not int or not 1<=lines<=200 or not isinstance(needle,str) or len(needle)>256:
+        raise ValueError("Invalid log request")
+    with LOCK:
+        _,rows=_log_config(root)
+        if ident not in rows or not rows[ident].get("enabled",True):raise PermissionError("Log source not approved")
+        row=rows[ident]
+        with os.fdopen(_open_log(row["path"]),"rb") as stream:
+            size=os.fstat(stream.fileno()).st_size
+            stream.seek(max(0,size-LOG_BYTES))
+            raw=stream.read(LOG_BYTES)
+        if b"\x00" in raw:raise ValueError("Binary log file not supported")
+        data=raw.decode("utf-8",errors="replace").splitlines()
+        if size>LOG_BYTES and data:data=data[1:]
+        matched=[line for line in data if needle.casefold() in line.casefold()]
+        selected=matched[-lines:]
+        # Drop credential-looking lines rather than guessing which fragments
+        # of an arbitrary text format are safe. Limit individual line size.
+        clean=["[REDACTED]" if secret_marker.search(line) else redact(line[:1200]) for line in selected]
+        return {"id":ident,"name":row["name"],"lines":clean,"count":len(clean),
+                "truncated":size>LOG_BYTES or len(matched)>lines or any(len(line)>1200 for line in selected)}

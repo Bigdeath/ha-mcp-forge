@@ -6,7 +6,7 @@ You need a ChatGPT account with custom MCP servers enabled and an HTTPS URL reac
 
 ## 1. Prepare Home Assistant
 
-Open **HA MCP Forge → Setup → AI connections**. Add a connection (HTTPS · OAuth, ChatGPT provider), copy the complete HTTPS MCP address and reveal its individual sign-in password. Enable external access. Keep the password private.
+Open **HA MCP Forge → Setup → Set up a new AI connection**. Add a connection (HTTPS · OAuth, ChatGPT provider), copy the complete HTTPS MCP address and reveal its individual sign-in password. Enable external access. Keep the password private.
 
 ## 2. Configure ChatGPT
 

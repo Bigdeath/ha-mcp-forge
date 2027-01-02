@@ -27,6 +27,8 @@ TTL = 1800
 RETENTION = 30 * 86400
 MAX_PENDING = 1000
 ACCESS_ID=ContextVar("forge_access_id",default=None)
+# Internal HA credential only. Never accepted from an MCP caller or serialized.
+HA_ACTOR_TOKEN=ContextVar("forge_ha_actor_token",default=None)
 APPROVED_FIRMWARE=ContextVar("forge_approved_firmware",default=None)
 APPROVED_CONDITION_EDITS=ContextVar("forge_approved_condition_edits",default=())
 APPROVED_EFFECTS=ContextVar("forge_approved_effects",default=())

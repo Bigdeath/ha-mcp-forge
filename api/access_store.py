@@ -218,6 +218,14 @@ class AccessStore:
             for aid,group,mode in c.execute("SELECT access_id,group_name,mode FROM forge_access_risk"):
                 result.setdefault(aid,{})[group]=mode
             return result
+    def identity_for_write(self,aid):
+        # Access IDs come only from the authenticated native gateway.
+        with self.db(False) as c:
+            row=c.execute("SELECT label,enabled,read_only FROM forge_accesses WHERE id=?",(aid,)).fetchone()
+            if not row or not row[1] or row[2] or self.ha_disabled(aid):
+                raise PermissionError("Access not permitted to write")
+            return self.label(row[0])
+
     def policy(self,cid):
         # Local and LAN identities are access IDs; OAuth identities retain
         # their actual registration ID for existing scoped profiles.

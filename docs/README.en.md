@@ -16,7 +16,7 @@ Manage multiple AI connections, retrieve saved knowledge, investigate connected 
 
 <p align="center"><a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration" target="_blank" rel="noopener noreferrer"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open HA MCP Forge in Home Assistant and install" width="285"></a></p>
 
-<p align="center"><a href="forge-user-guide-en.md"><strong>Step-by-step guide</strong></a> · <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration" target="_blank" rel="noopener noreferrer">Still using HACS?</a></p>
+<p align="center"><a href="forge-user-guide-en.md"><strong>Step-by-step guide</strong></a> · <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration" target="_blank" rel="noopener noreferrer">Install via HACS</a></p>
 
 <p align="center"><a href="#why-ha-mcp-forge">Benefits</a> · <a href="#how-ha-mcp-forge-compares">Comparison</a> · <a href="#installation">Installation</a> · <a href="#what-can-ha-mcp-forge-do">Features</a> · <a href="#connect-your-ai">Connect your AI</a> · <a href="remote-access-en.md">Remote access</a> · <a href="../README.md">Deutsch</a></p>
 
@@ -24,6 +24,9 @@ Manage multiple AI connections, retrieve saved knowledge, investigate connected 
 > **A note about the project:** I started developing HA MCP Forge in August 2026. After several months of work and testing, I decided to share it publicly in a new, clean repository, keeping the existing version number without carrying over the old development history.
 >
 > — Bigdeath
+>
+> <img src="brand/forge-development-releases.png" width="240" alt="145 releases in the development repository on 2 January 2027, current version 4.5.6"><br>
+> <sub>145 releases in the development repository · 2 January 2027</sub>
 
 ## Why HA MCP Forge?
 
@@ -31,8 +34,8 @@ For anyone who wants to use AI to manage and improve their smart home over time,
 
 <table class="forge-benefits"><tbody>
 <tr><td width="50%" valign="top"><strong>🧠 Knowledge that stays</strong><br>Save decisions, resolved problems and outstanding tasks directly in Home Assistant. Other connected AI assistants can retrieve that knowledge, too.</td><td width="50%" valign="top"><strong>🛡️ Control each AI connection</strong><br>Separate credentials and access rights for each AI connection. Disable one connection or approve critical changes in Home Assistant or its app.</td></tr>
-<tr><td width="50%" valign="top"><strong>⚡ Fewer unnecessary tokens</strong><br>For instance, find all devices with less than 20% battery. Filters and grouped queries return targeted results instead of complete data lists.</td><td width="50%" valign="top"><strong>🔍 Troubleshoot beyond Home Assistant</strong><br>Investigate Node-RED flows, available Zigbee2MQTT logs, Matter Hub mappings and go2rtc still images using optional connections.</td></tr>
-<tr><td width="50%" valign="top"><strong>📊 Keep track of activity and usage</strong><br>See which AI connection triggered requests and changes. Track response times and estimated token usage.</td><td width="50%" valign="top"><strong>👁️ Selective image access</strong><br>Approve individual cameras, dashboards or views. With the optional capture service, your AI can see the actual rendered dashboard.</td></tr>
+<tr><td width="50%" valign="top"><strong>⚡ Fewer unnecessary tokens</strong><br>For instance, find all devices with less than 20% battery. Filters and grouped queries return targeted results instead of complete data lists.</td><td width="50%" valign="top"><strong>🔍 Troubleshoot beyond Home Assistant</strong><br>Investigate Node-RED flows, Zigbee2MQTT logs, Matter Hub mappings and go2rtc still images. Approve individual custom log files as well.</td></tr>
+<tr><td width="50%" valign="top"><strong>📊 Keep track of activity and usage</strong><br>See which AI connection triggered requests and changes, including in the entity activity. Track response times and estimated token usage.</td><td width="50%" valign="top"><strong>👁️ Selective image access</strong><br>Approve individual cameras, dashboards or views. With the optional capture service, your AI can see the actual rendered dashboard.</td></tr>
 </tbody></table>
 
 <p class="forge-instance"><strong>More than one smart home?</strong> A unique server ID adds protection against accidentally directing requests to the wrong Home Assistant installation.</p>
@@ -55,7 +58,7 @@ Home Assistant’s built-in MCP server already provides many useful AI features.
 <tr><th scope="row">Protection against mixing up HA instances</th><td>—</td><td><strong>Unique server ID on each request</strong></td></tr>
 </tbody></table>
 
-As of 1 January 2027: Home Assistant 2026.12 and HA MCP Forge 4.5.3. ✅ = available; — = not documented as a dedicated feature. Optional features require their respective setup.
+As of 2 January 2027: Home Assistant 2026.12 and HA MCP Forge 4.5.6. ✅ = available; — = not documented as a dedicated feature. Optional features require their respective setup.
 
 Sources: [Home Assistant MCP](https://www.home-assistant.io/integrations/mcp_server/) · [Home Assistant AI tools](https://www.home-assistant.io/integrations/llm/).
 
@@ -128,7 +131,7 @@ Available features depend on your Home Assistant installation, available integra
 
 ## Connect your AI
 
-Open **HA MCP Forge → Setup → AI connections** and create a separate connection for each assistant. HA MCP Forge shows the address and sign-in password or access key. This is **not** your Home Assistant account password.
+Open **HA MCP Forge → Setup → Set up a new AI connection** and create a separate connection for each assistant. HA MCP Forge shows the address and sign-in password or access key. This is **not** your Home Assistant account password.
 
 | AI assistant | Step-by-step guide |
 | --- | --- |

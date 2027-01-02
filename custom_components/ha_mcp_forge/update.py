@@ -19,18 +19,23 @@ DEFAULT_MODULES = (
     "node-red-contrib-alexa-home-skill",
 )
 MODULE = re.compile(r"(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*\Z")
+MAX_SELECTED_MODULES = 128
 STABLE = re.compile(r"[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}\Z")
 
 
+def selectable_module(name):
+    return isinstance(name,str) and len(name)<=128 and bool(MODULE.fullmatch(name)) and ".." not in name and name!="node-red" and not name.startswith("@node-red/")
+
+
 def validated_modules(values):
-    if not isinstance(values, (list, tuple)) or len(values) > 12:
-        raise ValueError("Select up to 12 public Node-RED palette packages")
-    if any(not isinstance(v, str) or len(v)>128 or not MODULE.fullmatch(v) or v=="node-red" or v.startswith("@node-red/") for v in values):
+    if not isinstance(values, (list, tuple)) or len(values) > MAX_SELECTED_MODULES:
+        raise ValueError("Too many selected Node-RED palette packages")
+    if any(not selectable_module(v) for v in values):
         raise ValueError("Invalid or core package name")
     return list(dict.fromkeys(values))
 
 
-def collect_updates(runtime, modules):
+def installed_modules(runtime):
     if not runtime.ready or not runtime.backend:
         return None
     backend=runtime.backend
@@ -43,7 +48,15 @@ def collect_updates(runtime, modules):
         installed=nodered.native_read(cfg,nodered.NodeRedRequest(operation="modules"))["modules"]
     except (HTTPException,OSError,ValueError,TypeError):
         return None
-    versions={r["name"]:r["version"] for r in installed}
+    if not isinstance(installed,list):return None
+    return {r["name"]:r.get("version") for r in installed if isinstance(r,dict) and isinstance(r.get("name"),str)}
+
+
+def collect_updates(runtime, modules):
+    versions=installed_modules(runtime)
+    if versions is None:return None
+    nodered=importlib.import_module(runtime.backend.name+".nodered")
+    from fastapi import HTTPException
     result={}
     for name in validated_modules(modules):
         version=versions.get(name)
@@ -100,6 +113,7 @@ async def async_setup_entry(hass,entry,async_add_entities):
             if not active or config!=(tuple(entry.data.get("nodered_update_modules",DEFAULT_MODULES)),runtime.backend):
                 return
             if data is None:data={}
+            runtime.external_update_versions=dict(data)
             new=[]
             for name in modules:
                 row=data.get(name)
@@ -136,5 +150,6 @@ async def async_setup_entry(hass,entry,async_add_entities):
         remove_timer()
         remove_start()
         runtime.external_updates_refresh=None
+        runtime.external_update_versions={}
         if task:task.cancel()
     entry.async_on_unload(cleanup)

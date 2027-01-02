@@ -9,7 +9,7 @@ Each named AI connection has independent credentials, a pause control and a read
 
 ## Access and authentication
 
-HA MCP Forge uses its own automatically created local system user for actions in Home Assistant. You do not need to create a separate user. HA MCP Forge activity shows which AI connection initiated the request.
+For changes in Home Assistant, HA MCP Forge uses a separate local system identity for each AI connection with its chosen connection name. No personal user account is required. Short-lived internal credentials are never disclosed to AI clients. A removed connection can no longer write; historical entries remain attributable. Internal read tasks still use the local HA MCP Forge system identity.
 
 - External access is locked by default. Enable it deliberately and use trusted HTTPS. Unencrypted LAN access is restricted to explicitly configured private networks.
 - OAuth uses a separate sign-in, one-time authorization codes, PKCE S256, rotating refresh tokens, and controlled redirect URLs. The server ID is an additional protection against accidental calls to another instance, not a password.
@@ -80,3 +80,5 @@ MQTT diagnostics are limited to registered MQTT devices and exclude message payl
 The local tool-update notice stores release/contract versions, tool names and definition hashes only. It never stores credentials, requests or responses, and acknowledging it does not change any access permission. Only a human Home Assistant administrator can acknowledge the notice.
 
 Existing frontend module URL migration is restricted to an already installed local JavaScript file in the same directory and a single existing list entry. Activation requires an exact file and configuration revision, third-party code consent and the local security policy. No generic system YAML access, downloads or automatic restart.
+
+A local HA administrator must explicitly approve each custom log file. Approved files are available to AI connections with general read access. Approval does not allow path substitution or writes. Credentials should never be stored in log files; detected sensitive lines are withheld. The bounded file chooser runs only at a local administrator’s request, returns paths only and grants no access. Blocked sources are neither listed nor returned to AI connections. Saved Zigbee2MQTT logs and live MQTT logs can be blocked independently; disabling live logs unsubscribes and clears the memory buffer.

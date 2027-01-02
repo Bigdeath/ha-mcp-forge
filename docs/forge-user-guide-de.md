@@ -24,7 +24,7 @@ Installiere HA MCP Forge in Home Assistant und verbinde die gewünschten KI-Assi
 
 ## 2. Einen KI-Assistenten verbinden
 
-Öffne **HA MCP Forge → Einrichtung → KI-Zugänge**. Lege für jeden Assistenten einen eigenen Zugang an. Wähle eine Verbindungsart und bei OAuth den Anbieter. Kopiere die angezeigte MCP-Adresse und das individuelle Anmeldepasswort bzw. den Schlüssel. Neue Zugänge dürfen zunächst nur lesen. Du kannst Schreibzugriff bei Bedarf erlauben.
+Öffne **HA MCP Forge → Einrichtung → Neuen KI-Zugang einrichten**. Lege für jeden Assistenten einen eigenen Zugang an. Wähle eine Verbindungsart und bei OAuth den Anbieter. Kopiere die angezeigte MCP-Adresse und das individuelle Anmeldepasswort bzw. den Schlüssel. Neue Zugänge dürfen zunächst nur lesen. Du kannst Schreibzugriff bei Bedarf erlauben. Wenn ein Zugang ein Gerät schaltet, erscheint sein gewählter Name im Home-Assistant-Entitätsverlauf. Bereits vorhandene Verlaufseinträge werden nicht nachträglich umgeschrieben.
 
 
 Wähle die [KI-Anleitung](clients/index.md) und bei Bedarf den passenden [Fernzugriff](remote-access-de.md).
@@ -37,9 +37,11 @@ Wähle die [KI-Anleitung](clients/index.md) und bei Bedarf den passenden [Fernzu
 4. Verwende die OAuth-Anmeldung und das OAuth-Anmeldepasswort. Prüfe den Client in der angezeigten Anmeldeseite.
 5. Bitte die KI anschließend um eine harmlose Übersicht oder einen konkreten Entitätszustand.
 
+Unter **Einrichtung → IP-Prüfung der KI-Anbieter** siehst du die zugelassenen IP-Bereiche für ChatGPT und Claude. Die ChatGPT-Liste wird automatisch aktualisiert. Claude verwendet die mit der Integration bereitgestellten [offiziellen Connector-IP-Bereiche](https://platform.claude.com/docs/en/api/ip-addresses). Die IP-Prüfung ersetzt die Anmeldung nicht.
+
 Bei einem weiteren OAuth-Client kann unter **Clients → Erweiterte OAuth-Einstellungen** die exakte, vom Client angegebene Rückrufadresse hinzugefügt werden. Nur kompatible HTTPS- oder feste HTTP-Loopback-Rückrufadressen werden zugelassen. Entfernen einer Rückrufadresse widerruft die betroffenen Zugänge.
 
-**Lokale Verbindung:** Nutze den authentifizierten Loopback-Zugang innerhalb derselben Home-Assistant-Netzwerkumgebung. Für andere Geräte im eigenen Netz ist vertrautes HTTPS zu bevorzugen. Falls dein lokaler Client ausschließlich HTTP unterstützen kann, lässt sich die explizite LAN-Verbindung mit genau festgelegter lokaler Adresse, Subnetz und separatem Schlüssel aktivieren. HTTP ist unverschlüsselt; niemals ins Internet freigeben. Bei HA Container muss die gewählte Adresse tatsächlich im Container-Netz verfügbar sein.
+**Interne Verbindung (127.0.0.1):** Nutze den authentifizierten Loopback-Zugang innerhalb derselben Home-Assistant-Netzwerkumgebung. Für andere Geräte im eigenen Netz ist vertrautes HTTPS zu bevorzugen. Falls dein lokaler Client ausschließlich HTTP unterstützen kann, lässt sich die explizite LAN-Verbindung mit genau festgelegter lokaler Adresse, Subnetz und separatem Schlüssel aktivieren. HTTP ist unverschlüsselt; niemals ins Internet freigeben. Bei HA Container muss die gewählte Adresse tatsächlich im Container-Netz verfügbar sein.
 
 Wenn die Verbindung bereits funktioniert, richte sie nicht bei jedem Update erneut ein. Aktualisiere das Funktionsverzeichnis eines Clients bei tatsächlichen MCP-Änderungen. Bei einer tatsächlichen Änderung der Werkzeuge oder des Vertrags nach einem Update erscheint nach dem Home-Assistant-Neustart ein Hinweis in HA und in der HA MCP Forge-Übersicht. Öffne dort die Einrichtungsanleitung, aktualisiere die Werkzeuge in allen betroffenen KI-Clients und markiere den Hinweis als erledigt. Normale Updates ohne Werkzeugänderung erfordern keine erneute Anmeldung. Die erste Installation legt nur den Vergleichsstand fest.
 
@@ -55,10 +57,11 @@ Wenn die Verbindung bereits funktioniert, richte sie nicht bei jedem Update erne
 | Clients | Registrierte Verbindungen, Anmeldungen und deren Rechte prüfen. |
 | Bildfreigaben | Kameras, Bilder und Dashboard-Aufnahmen freigeben. |
 | Benachrichtigungen | Hinweise und Freigaben an ausgewählte Dienste konfigurieren. |
-| Einstellungen | Externen Zugang, Berechtigungen, Anzeige und optionale Verbindungen verwalten. |
+| Einstellungen | Externen Zugang, Berechtigungen, Anzeige verwalten. |
+| Optionale Verbindungen | Verbundene Dienste und Protokollquellen verwalten. |
 | Deinstallation | Datenaufbewahrung und Entfernen der Integration. |
 
-Die Token-Schätzung basiert auf dem über MCP übertragenen Datenvolumen und ist kein Anbieter-Kontingent und keine Abrechnung. Die tatsächliche Nutzung hängt vom KI-Modell und Anbieter ab.
+Die Übersicht zeigt geschätzte Eingabe- und Ausgabetokens seit Beginn der Aufzeichnung sowie für den laufenden Kalendermonat in deiner Home-Assistant-Zeitzone. Die Token-Schätzung basiert auf dem über MCP übertragenen Datenvolumen und ist kein Anbieter-Kontingent und keine Abrechnung. Die tatsächliche Nutzung hängt vom KI-Modell und Anbieter ab.
 
 ### Berechtigungen
 
@@ -74,7 +77,7 @@ Normale Lesezugriffe, Gerätebedienung und gewöhnliche Konfigurationsarbeiten s
 
 Freigaben sind an den konkreten Auftrag gebunden. Ein geändertes Ziel oder geänderter Inhalt verlangt eine neue Prüfung. Alle sieben kritischen Gruppen verlangen bei einer neuen Installation standardmäßig eine Bestätigung; vorhandene Einstellungen bleiben bei Updates erhalten.
 
-Unter **Einrichtung → KI-Zugänge** kannst du einzelne Verbindungen sperren, ihre Schreibrechte ändern und kritische Aktionen zusätzlich einschränken. Es gilt immer die strengere Regel aus den gemeinsamen Einstellungen und dem jeweiligen Zugang. OAuth-Clients können unter **Clients** direkt auf Lesen oder Lesen und Schreiben umgestellt werden. Bestätige die gewählte Änderung. Der Name und die optional ausgewählten Entitäten werden separat gespeichert. Ein widerrufener Zugang verlangt eine neue Anmeldung. Bei einer Passwortrotation wird nur der ausgewählte Zugang erneuert, mit den globalen OAuth-Schaltflächen dagegen alle OAuth-Zugänge. Der externe Zugang lässt sich sperren, ohne die lokale Verwaltung oder Home Assistant abzuschalten.
+Unter **Clients → KI-Zugänge** kannst du bestehende Verbindungen umbenennen, sperren, ihre Schreibrechte ändern, Zugangsdaten abrufen und kritische Aktionen zusätzlich einschränken. Es gilt die strengere Regel aus den gemeinsamen Einstellungen und dem jeweiligen Zugang. Unter **Anmeldungen und zusätzliche Rechte** findest du die zugehörigen OAuth-Anmeldungen und weitere Einschränkungen auf einzelne Entitäten. Bestätige die gewählte Änderung. Ein widerrufener Zugang verlangt eine neue Anmeldung. Bei einer Passwortrotation wird nur der ausgewählte Zugang erneuert, mit den globalen OAuth-Schaltflächen dagegen alle OAuth-Zugänge. Der externe Zugang lässt sich sperren, ohne die lokale Verwaltung oder Home Assistant abzuschalten.
 
 **Neustart nach einem Update:** Aktiviere diese eigene Regel nur, wenn HA MCP Forge nach einem autorisierten, nachweislich benötigten Integrationsupdate auch den daraus erforderlichen HA-Neustart auslösen darf. Ohne diese Einstellung gilt die normale Neustartregel. Sie erlaubt weder Neuinstallationen noch einen Hostneustart.
 
@@ -84,16 +87,17 @@ Ein in Home Assistant deaktivierter HA MCP Forge-Zugang ist auch für MCP gesper
 
 Der Wissensspeicher gehört zu HA MCP Forge und wird lokal in Home Assistant gespeichert. Jeder kompatible KI-Client kann technische Einträge gezielt suchen und nur bei Bedarf die vollständigen Inhalte lesen. Er ist keine automatische vollständige Chat-Historie. Wissen, Entscheidungen, Aufgaben und gelöste Probleme werden getrennt dargestellt. Wissen läuft nicht automatisch ab. Oben und unten stehen Seitennavigation und Statuskennzeichen bereit. Unter Wissensspeicher bereinigen kannst du abgeschlossene oder alle aktiven Einträge archivieren. Archivierte Einträge bleiben wiederherstellbar; erst das ausdrücklich bestätigte Leeren des Archivs löscht sie endgültig. Speichere keine Passwörter oder Zugangsdaten darin.
 
-Die Übersicht zeigt die Antwortzeit der letzten zehn Anfragen von heute und den Durchschnitt des laufenden Monats. Ein Zähler neben **Freigaben** zeigt offene Anfragen an. Im Freigabearchiv kannst du nach Ergebnis, Client oder Zeitraum filtern, suchen und Details einzeln öffnen. Im Reiter Wissen werden zunächst offene, aktive Einträge angezeigt. Bei ausstehenden kritischen Freigaben erscheint ein HA-Reparaturdialog. Im Reiter **Benachrichtigungen** kannst du Hinweise in Home Assistant ein- oder ausschalten, ein aktives Administrator-Handy der Home Assistant App für direkte Freigaben auswählen und zusätzlich einen vorhandenen Benachrichtigungsdienst wie Gotify für reine Hinweise auswählen. Nur dieses erhält Freigeben, Ablehnen und Details; die Freigabe gilt ausschließlich für den konkreten noch offenen Auftrag. Die HA-Web-Benachrichtigungsleiste selbst bietet keine direkten Aktionsbuttons. Keine automatische Benachrichtigung anderer Geräte.
+Die Übersicht zeigt die Antwortzeit der letzten zehn Anfragen von heute und den Durchschnitt des laufenden Monats. Ein Zähler neben **Freigaben** zeigt offene Anfragen an. Im Freigabearchiv kannst du nach Ergebnis, Client oder Zeitraum filtern, suchen und Details einzeln öffnen. Im Reiter Wissen werden zunächst offene, aktive Einträge angezeigt. Bei ausstehenden kritischen Freigaben erscheint ein HA-Reparaturdialog. Im Reiter **Benachrichtigungen** kannst du Hinweise in Home Assistant ein- oder ausschalten, mehrere Geräte aktiver Administratoren mit der Home Assistant App für direkte Freigaben und mehrere vorhandene Benachrichtigungsdienste wie Gotify für reine Hinweise auswählen. Nur die ausgewählten App-Geräte erhalten Freigeben, Ablehnen und Details. Die erste gültige Entscheidung gilt für alle Geräte. Die Meldungen werden über die App auf allen beteiligten Geräten entfernt; die tatsächliche Entfernung hängt von der [App und Plattform](https://companion.home-assistant.io/docs/notifications/notifications-basic/#clearing) ab. Andere Benachrichtigungsdienste erhalten nur Hinweise. Die HA-Web-Benachrichtigungsleiste selbst bietet keine direkten Aktionsbuttons. Keine automatische Benachrichtigung anderer Geräte.
 
 ## 4. Optionale Verbindungen
 
 - **Node-RED:** Verbindung zum vorhandenen Dienst testen; falls nötig dessen Benutzername/Passwort oder API-Token eingeben. Lesen und Schreiben hängen von den vorhandenen Rechten ab.
-- **Zigbee2MQTT:** Aktuelle Meldungen über die vorhandene MQTT-Verbindung lesen. Unter **Einstellungen → Optionale Verbindungen** kannst du das Basis-Topic anpassen (Standard: `zigbee2mqtt`). Die letzten höchstens 500 Meldungen bleiben maximal eine Stunde im Speicher. Für ältere Meldungen nutze eine der [unterstützten Protokollquellen](host-extension.md#protokolle-zur-fehlersuche).
+- **Zigbee2MQTT:** Aktuelle Meldungen über die vorhandene MQTT-Verbindung lesen. Unter **Optionale Verbindungen** kannst du das Basis-Topic anpassen (Standard: `zigbee2mqtt`). Die letzten höchstens 500 Meldungen bleiben maximal eine Stunde im Speicher. Für ältere Meldungen nutze eine der [unterstützten Protokollquellen](host-extension.md#protokolle-zur-fehlersuche).
+- **Eigene Protokolle:** Unter **Optionale Verbindungen → Freigegebene Protokolle → Protokoll hinzufügen** nach erreichbaren Dateien suchen, eine auswählen und die Freigabe bestätigen. Alternativ einen vollständigen Dateipfad innerhalb von Home Assistant eingeben. Die KI kann nur erlaubte Quellen lesen. Sperren behält die Einstellungen, Entfernen löscht nur die Freigabe. [Dateien erreichbar machen](host-extension.md#eigene-protokolle).
 - **Node-RED-Protokolle:** Fehler und Meldungen aus einer erreichbaren App oder einer ausdrücklich bereitgestellten Protokolldatei prüfen. [Protokollzugriff einrichten](host-extension.md#node-red).
 **Weitere Diagnosen:** MQTT-Geräte, Bluetooth-Scanner, Home Assistant Link und Assist-Ausführungen lassen sich gezielt prüfen. Es werden weder MQTT-Nachrichteninhalte noch Sprachtranskripte oder Kontodaten ausgegeben. Details findest du in der [Schnittstellenreferenz](api.md).
 
-- **Node-RED-Paketupdates:** Wähle unter Optionale Verbindungen die installierten Pakete aus, für die du Updates sehen möchtest. Verfügbare Updates erscheinen in der normalen Home-Assistant-Updateübersicht. Installiere sie bewusst, nicht automatisch.
+- **Node-RED-Paketupdates:** Öffne unter **Optionale Verbindungen → Node-RED** die Paketupdates. Installierte Erweiterungen werden automatisch angezeigt. Wähle je Erweiterung **Informieren** oder **Nicht informieren**. Nur ausgewählte Paketnamen werden bei der öffentlichen npm-Paketquelle geprüft. Verfügbare Updates erscheinen in der normalen Home-Assistant-Updateübersicht. Installiere sie bewusst, nicht automatisch.
 - **Matter Hub:** Verbindung mit passenden Zugangsdaten einrichten. HA MCP Forge liest Brücken, Kompatibilitätswarnungen, Diagnosen, Zuordnungen und Logs und schlägt mögliche Korrekturen vor. Es verändert die Brücke nicht selbst.
 - **go2rtc:** Interne Adresse und bei Bedarf passende Anmeldung hinterlegen. Die registrierten Stream-Namen auswählen, deren JPEG-Standbilder der KI zugänglich sein sollen.
 

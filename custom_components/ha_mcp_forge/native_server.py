@@ -2,7 +2,7 @@
 from __future__ import annotations
 import asyncio,sqlite3,json,re,secrets,uuid,shutil,logging,errno
 from datetime import timedelta
-from contextlib import contextmanager
+from contextlib import contextmanager,asynccontextmanager
 from homeassistant.auth.const import GROUP_ID_ADMIN, GROUP_ID_READ_ONLY
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -113,6 +113,105 @@ async def create_native_entry_data(hass,server_id=None,origin=""):
     return {CONF_NATIVE_SERVER:True,CONF_NATIVE_OWNER:owner.id,CONF_STORAGE:storage_id,
             CONF_SERVER:server_id,CONF_PUBLIC:origin or discover_public_origin(hass) or "",CONF_ORIGIN_OVERRIDE:origin,"manual_access_setup":True}
 
+class ClientIdentities:
+    """HA-local non-login users, keyed by durable access ID, never by label.
+
+    The registry contains IDs only. Request credentials expire quickly and
+    are removed at the end of the request. Retired users keep logbook names
+    without retaining credentials or access rights.
+    """
+    def __init__(self,hass,storage):
+        self.hass=hass
+        self.store=CredentialStore(hass,storage)
+        self.store.path=self.store.path.with_name(self.store.path.name+".actors")
+        self.lock=asyncio.Lock()
+        self.active={}
+
+    @staticmethod
+    def owned(user):
+        return bool(user and user.system_generated and not user.is_owner and user.local_only
+                    and not user.credentials and {g.id for g in user.groups}=={GROUP_ID_ADMIN})
+
+    async def _records(self):
+        rows=await self.store.async_load()
+        if rows is None:return {}
+        if not isinstance(rows,dict) or any(not re.fullmatch(r"[a-f0-9]{20}",key) or
+                not isinstance(value,str) or not re.fullmatch(r"[a-f0-9]{32}",value)
+                for key,value in rows.items()) or len(set(rows.values()))!=len(rows):
+            raise PermissionError("Invalid local access identity mapping")
+        return rows
+
+    async def start(self):
+        # A terminated process may have left a short-lived request token.
+        # Only exact mapped, non-login users are eligible for cleanup.
+        async with self.lock:
+            for uid in (await self._records()).values():
+                user=await self.hass.auth.async_get_user(uid)
+                if self.owned(user):
+                    for refresh in list(user.refresh_tokens.values()):
+                        self.hass.auth.async_remove_refresh_token(refresh)
+
+    async def acquire(self,access_store,aid):
+        async with self.lock:
+            rows=await self._records()
+            access=await self.hass.async_add_executor_job(access_store.identity_for_write,aid)
+            if aid in rows:
+                user=await self.hass.auth.async_get_user(rows[aid])
+                if not self.owned(user) or not user.is_active:
+                    raise PermissionError("Access identity unavailable")
+                if user.name!=access:
+                    await self.hass.auth.async_update_user(user,name=access)
+            else:
+                user=await self.hass.auth.async_create_system_user(access,group_ids=[GROUP_ID_ADMIN],local_only=True)
+                try:
+                    if not self.owned(user):raise PermissionError("Invalid access identity")
+                    await self.store.async_save({**rows,aid:user.id})
+                except BaseException:
+                    await self.hass.auth.async_remove_user(user)
+                    raise
+            # Recheck access after any awaited HA changes.
+            if await self.hass.async_add_executor_job(access_store.identity_for_write,aid)!=access:
+                raise PermissionError("Access changed")
+            refresh=await self.hass.auth.async_create_refresh_token(user,access_token_expiration=timedelta(minutes=5))
+            self.active[refresh.id]=aid
+            try:return refresh.id,self.hass.auth.async_create_access_token(refresh)
+            except BaseException:
+                self.active.pop(refresh.id,None)
+                self.hass.auth.async_remove_refresh_token(refresh)
+                raise
+
+    async def release(self,refresh_id):
+        async with self.lock:
+            if self.active.pop(refresh_id,None) is None:return
+            refresh=self.hass.auth.async_get_refresh_token(refresh_id)
+            if refresh:self.hass.auth.async_remove_refresh_token(refresh)
+
+    async def change(self,aid,label=None,revoke=False,retire=False):
+        async with self.lock:
+            rows=await self._records()
+            if aid not in rows:return
+            user=await self.hass.auth.async_get_user(rows[aid])
+            if not self.owned(user):return
+            if label is not None and not retire and user.name!=label:
+                await self.hass.auth.async_update_user(user,name=label)
+            if revoke or retire:
+                # The mapped user has no independent credentials; all its
+                # refresh tokens belong to this integration.
+                for refresh in list(user.refresh_tokens.values()):
+                    self.active.pop(refresh.id,None)
+                    self.hass.auth.async_remove_refresh_token(refresh)
+            if retire:
+                await self.hass.auth.async_update_user(user,is_active=False,group_ids=[])
+                # Drop the mapping, not the inactive historical actor.
+                del rows[aid]
+                await self.store.async_save(rows)
+
+    async def clear(self):
+        for aid in await self._records():
+            await self.change(aid,retire=True)
+        await self.store.async_remove()
+
+
 class NativeRuntime:
     def __init__(self,hass,entry):
         self.hass,self.entry=hass,entry
@@ -122,10 +221,32 @@ class NativeRuntime:
         self.public_origin=None;self.ready=False;self.error=None;self.lan_error=False;self.control=asyncio.Lock()
         self.unsub_start=self.unsub_stop=None;self.unsub_users=[];self.unsub_access_devices=None
         self.connection_probe=None
+        self.client_identities=ClientIdentities(hass,entry.data[CONF_STORAGE])
         self.z2m_live=LiveZ2MLogs(hass)
         self.external_updates_refresh=None
+        self.external_update_versions={}
         from .tool_contract_notice import ToolContractNotice
         self.tool_contract_notice=ToolContractNotice(hass,self.root)
+    @asynccontextmanager
+    async def _client_write_identity(self,aid):
+        # The isolated ASGI worker never accesses HA's auth manager directly.
+        future=asyncio.run_coroutine_threadsafe(
+            self.client_identities.acquire(self.state().native_access_store,aid),self.hass.loop)
+        try:
+            refresh,token=await asyncio.shield(asyncio.wrap_future(future))
+        except asyncio.CancelledError:
+            def retire(done):
+                try:refresh,_=done.result()
+                except BaseException:return
+                asyncio.run_coroutine_threadsafe(self.client_identities.release(refresh),self.hass.loop)
+            future.add_done_callback(retire)
+            raise
+        try:
+            yield token
+        finally:
+            cleanup=asyncio.run_coroutine_threadsafe(self.client_identities.release(refresh),self.hass.loop)
+            await asyncio.shield(asyncio.wrap_future(cleanup))
+
     async def owner(self):
         user=await self.hass.auth.async_get_user(self.entry.data[CONF_NATIVE_OWNER])
         if not user or not user.is_active or not user.is_admin or user.system_generated:raise PermissionError("Forge administrator unavailable")
@@ -379,7 +500,8 @@ class NativeRuntime:
             self.backend.app.state.native_forge_entities=self._protected_entities
             self.backend.app.state.native_forge_lock=self._lock_external_from_mcp
             self.backend.app.state.native_boot_id=secrets.token_hex(32)
-            await self.z2m_live.start(self.entry.data.get("z2m_mqtt_base","zigbee2mqtt"))
+            log_policy=await self.hass.async_add_executor_job(self.backend.app.state.admin_z2m_log_policy)
+            await self.z2m_live.start(self.entry.data.get("z2m_mqtt_base","zigbee2mqtt") if log_policy["live"] else "")
             self.networks=ClientNetworks(self.root/"provider-networks.json")
             self.backend.app.state.client_networks=self.networks
             if self.public_origin:await self.networks.start()
@@ -389,6 +511,8 @@ class NativeRuntime:
             self.backend.app.state.native_access_store=await self.hass.async_add_executor_job(manager,self.root/"backups",record["local_mcp_key"],record["lan_mcp_key"],not self.entry.data.get("manual_access_setup",False))
             self._update_access_device_gate()
             self.backend.app.state.critical_policy.access_policy=self.backend.app.state.native_access_store.risk
+            await self.client_identities.start()
+            self.backend.app.state.native_write_identity=self._client_write_identity
             self.worker=Worker(self.backend.app,self.public_origin or "http://forge-native-internal.invalid")
             await self.worker.start();self.handler=make_handler(self.worker,self.gate)
             # First installation gets a stable available loopback port. A
@@ -549,6 +673,9 @@ class NativeRuntime:
                 "purge_on_remove":self.entry.options.get("purge_on_remove") is True,"startup_error":self.error,
                 "network_status":self.networks.status() if getattr(self,"networks",None) else None,
                 "tool_contract_notice":self.tool_contract_notice.pending,"interface_update_notice":self.tool_contract_notice.interface_update}
+    async def provider_networks(self,provider):
+        if not self.networks:raise ValueError("Network information unavailable")
+        return self.networks.list_networks(provider)
     async def sidebar_set(self,visible):
         from .panel import set_sidebar
         return {"sidebar_visible":set_sidebar(self.hass,self.entry,visible)}
@@ -622,6 +749,7 @@ class NativeRuntime:
     async def access_change(self,client,label,enabled,read_only):
         from functools import partial
         result=await self.hass.async_add_executor_job(partial(self.state().native_access_store.change,client,label=label,enabled=enabled,read_only=read_only))
+        await self.client_identities.change(client,label=label.strip() if label is not None else None,revoke=enabled is False or read_only is True)
         await self.hass.async_add_executor_job(lambda:self.backend.module.audit_event("access_change",client,"updated",{"enabled":enabled,"read_only":read_only},durable=True))
         await self._refresh_accesses()
         return result
@@ -631,6 +759,7 @@ class NativeRuntime:
         return result
     async def access_reset(self,client,action):
         result=await self.hass.async_add_executor_job(self.state().native_access_store.reset,client,action)
+        await self.client_identities.change(client,revoke=True,retire=action=="remove")
         await self.hass.async_add_executor_job(lambda:self.backend.module.audit_event("access_reset",client,"updated",{"action":action},durable=True))
         await self._refresh_accesses()
         return result
@@ -854,6 +983,19 @@ class NativeRuntime:
     async def image_change(self,category,target,enabled):return await self.hass.async_add_executor_job(self.state().admin_image_change,category,target,enabled)
 
     async def knowledge(self,operation,payload,confirm):return await self.hass.async_add_executor_job(self.state().admin_knowledge,operation,payload,confirm)
+    async def log_change(self,operation,ident,name,path):
+        return await self.hass.async_add_executor_job(self.state().admin_log_change,operation,ident,name,path)
+    async def log_candidates(self):return await self.hass.async_add_executor_job(self.state().admin_log_candidates)
+    async def z2m_log_set(self,source,enabled):
+        async with self.control:
+            result=await self.hass.async_add_executor_job(self.state().admin_z2m_log_set,source,enabled)
+            if source=="live":
+                topic=self.entry.data.get("z2m_mqtt_base","zigbee2mqtt")
+                if enabled and not topic:
+                    topic="zigbee2mqtt"
+                    self.hass.config_entries.async_update_entry(self.entry,data={**self.entry.data,"z2m_mqtt_base":topic})
+                await self.z2m_live.start(topic if enabled else "")
+            return result
     async def services(self):
         result=await self.hass.async_add_executor_job(self.state().admin_service_inventory)
         from .update import DEFAULT_MODULES
@@ -864,10 +1006,37 @@ class NativeRuntime:
         if base_topic:validate_base_topic(base_topic)
         async with self.control:
             self.state()
-            await self.z2m_live.start(base_topic)
+            policy=await self.hass.async_add_executor_job(self.state().admin_z2m_log_policy)
+            await self.z2m_live.start(base_topic if policy["live"] else "")
             self.hass.config_entries.async_update_entry(self.entry,data={**self.entry.data,"z2m_mqtt_base":base_topic})
             await self.hass.async_add_executor_job(self.backend.module.audit_event,"z2m_mqtt_configure","zigbee2mqtt","updated",{"enabled":bool(base_topic)})
             return self.z2m_live.status()
+    async def nodered_update_inventory(self):
+        from .update import DEFAULT_MODULES,installed_modules,selectable_module
+        self.state()
+        selected=set(self.entry.data.get("nodered_update_modules",DEFAULT_MODULES))
+        installed=await self.hass.async_add_executor_job(installed_modules,self)
+        if installed is None:return {"available":False,"modules":[]}
+        rows=[]
+        for name in sorted(set(installed)|selected):
+            version=installed.get(name)
+            current=self.external_update_versions.get(name)
+            rows.append({"name":name,"installed":name in installed,"version":version,"selected":name in selected,
+                         "selectable":selectable_module(name),"latest":current[1] if current and current[0]==version and name in selected else None})
+        return {"available":True,"modules":rows}
+    async def nodered_update_select(self,module,enabled):
+        from .update import DEFAULT_MODULES,installed_modules,selectable_module,validated_modules
+        async with self.control:
+            self.state()
+            if not selectable_module(module):raise ValueError("Invalid or core package name")
+            modules=list(self.entry.data.get("nodered_update_modules",DEFAULT_MODULES))
+            if enabled and module not in modules:
+                installed=await self.hass.async_add_executor_job(installed_modules,self)
+                if installed is None or module not in installed:raise ValueError("Package is not installed")
+                modules.append(module)
+            elif not enabled and module in modules:modules.remove(module)
+            modules=validated_modules(modules)
+            return await self.nodered_update_configure(modules)
     async def nodered_update_configure(self,modules):
         from .update import validated_modules
         modules=validated_modules(modules)
@@ -898,6 +1067,7 @@ async def delete_native_credential(hass,entry):
     # Also handle an exact orphan left by interrupted durable migration.
     for user in await hass.auth.async_get_users():
         if _owned_runtime_user(user,entry.data[CONF_STORAGE]):await hass.auth.async_remove_user(user)
+    await ClientIdentities(hass,entry.data[CONF_STORAGE]).clear()
     await store.async_remove()
     if entry.options.get("purge_on_remove") is True:
         storage_id=entry.data[CONF_STORAGE]

@@ -833,6 +833,18 @@ def register_mcp(app: Any, authorize: Any, actions: dict[str, str], api_key: str
             effect_marker=APPROVED_EFFECTS.set(tuple(digest(group) for group in effect_groups.values()))
             marker = AUDIT_JOURNAL_ID.set(reservation)
             try:
+                identity_scope = getattr(app.state, "native_write_identity", None)
+                if identity_scope and not read_only_call:
+                    from .risk_policy import HA_ACTOR_TOKEN
+                    handle = getattr(request.state, "forge_access_handle", None)
+                    if not handle:
+                        raise PermissionError("Managed access identity required")
+                    async with identity_scope(handle) as token:
+                        identity_marker = HA_ACTOR_TOKEN.set(token)
+                        try:
+                            return await app(scope, receive, send)
+                        finally:
+                            HA_ACTOR_TOKEN.reset(identity_marker)
                 return await app(scope, receive, send)
             finally:
                 APPROVED_FIRMWARE.reset(approved_marker)

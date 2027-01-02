@@ -10,7 +10,7 @@ Ask your AI to investigate errors in Zigbee2MQTT and Node-RED. The available mes
 
 ### Zigbee2MQTT
 
-- **Recent messages:** HA MCP Forge uses Home Assistant's existing MQTT connection. Check the Zigbee2MQTT base topic under **Settings → Optional connections** (normally `zigbee2mqtt`). Only messages actually received through MQTT are available.
+- **Recent messages:** HA MCP Forge uses Home Assistant's existing MQTT connection. Check the Zigbee2MQTT base topic under **Optional connections** (normally `zigbee2mqtt`). Only messages actually received through MQTT are available.
 - **Home Assistant OS:** Logs can be read if the matching Zigbee2MQTT app is detected and reachable.
 - **Home Assistant Container:** For older messages, you can mount your actual Zigbee2MQTT log directory read-only into the Home Assistant container at `/config/zigbee2mqtt/log` (or the corresponding folder if HA uses a different config directory). The source path on your host can be anywhere. Zigbee2MQTT must actually write files named `log.log` or `log.txt`; subdirectories are included.
 
@@ -27,7 +27,21 @@ Ask your AI to investigate errors in Zigbee2MQTT and Node-RED. The available mes
 
 Recent logs can be read from a detected and reachable Node-RED app on Home Assistant OS. For external installations, you can make a text log available read-only at `nodered/log/node-red.log` inside the Home Assistant configuration directory. Node-RED must actually write the file. Without permission to read log contents, only timestamps and severity levels are returned.
 
-HA MCP Forge 4.5.3 does not automatically discover arbitrary additional log files. Share only the log sources needed for these features, not the whole host.
+### Custom logs
+
+Open **Optional connections → Approved logs → Add a log**. Choose **Find accessible files**, then select a file and give it a name. Confirm access separately. The search is limited and never approves files automatically; alternatively enter the full path inside Home Assistant.
+
+- **Home Assistant Container:** If the file is not accessible yet, mount its actual host log directory read-only in the existing Home Assistant stack. Example:
+
+  ```yaml
+  volumes:
+    - /your/log-directory:/config/forge-logs:ro
+  ```
+
+  Replace the source path with your actual log directory, keep existing volumes unchanged and recreate the container from the updated stack. Search for accessible files again. The path used in HA MCP Forge is the target path **inside** Home Assistant, not the host path.
+- **Home Assistant OS:** App logs are normally available through their apps. You can also select individual readable files in `/config` or `/share`. Arbitrary host paths are not accessible.
+
+Block, allow or remove configured sources independently without changing the files. In the Zigbee2MQTT card, saved logs and live logs can be allowed or blocked separately. Explicitly approved custom files are managed independently. Never share the entire host.
 
 ## Dashboard captures
 

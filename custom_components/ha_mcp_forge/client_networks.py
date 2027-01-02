@@ -18,6 +18,7 @@ URL="https://openai.com/chatgpt-connectors.json"
 MAX_BYTES=1024*1024
 MAX_AGE=7*86400
 REFRESH=6*3600
+CLAUDE_VERIFIED_DATE="2027-01-02"  # Official connector-specific ranges, platform.claude.com/docs/en/api/ip-addresses
 CLAUDE=tuple(ipaddress.ip_network(v) for v in ("160.79.104.0/21","153.61.216.0/21"))
 _LOG=logging.getLogger(__name__)
 
@@ -116,4 +117,13 @@ class ClientNetworks:
 
     def status(self):
         nets,checked=self.snapshot
-        return {"chatgpt_ready":bool(nets) and 0<=time.time()-checked<=MAX_AGE,"chatgpt_checked":int(checked),"claude_ready":True}
+        return {"chatgpt_ready":bool(nets) and 0<=time.time()-checked<=MAX_AGE,"chatgpt_checked":int(checked),
+                "chatgpt_count":len(nets),"claude_ready":True,"claude_count":len(CLAUDE),"claude_verified_date":CLAUDE_VERIFIED_DATE}
+
+    def list_networks(self,provider):
+        if provider not in {"chatgpt","claude"}:raise ValueError("Unknown provider")
+        nets,checked=self.snapshot
+        values=nets if provider=="chatgpt" else CLAUDE
+        return {"provider":provider,"networks":[str(n) for n in sorted(values,key=lambda n:(n.version,int(n.network_address),n.prefixlen))],
+                "ready":bool(nets) and 0<=time.time()-checked<=MAX_AGE if provider=="chatgpt" else True,
+                "checked":int(checked) if provider=="chatgpt" else None,"verified_date":CLAUDE_VERIFIED_DATE if provider=="claude" else None}

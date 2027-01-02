@@ -22,18 +22,20 @@ async def create_restart_issue(hass,version):
     from homeassistant.components import persistent_notification
     if not isinstance(version,str) or not re.fullmatch(r"(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})",version):return False
     if await hass.async_add_executor_job(installed_version)!=version or version==ASSET_VERSION:return False
-    # Current HA owns the generic restart banner and its standard restart
-    # button. Do not duplicate it with a Forge-specific repair. Older Core
-    # versions predate this helper and retain the native Repairs fallback.
-    try:
-        from homeassistant.helpers.system_state import async_set_home_assistant_restart_required
-    except ImportError:
-        pass
-    else:
-        async_set_home_assistant_restart_required(hass,DOMAIN)
-        ir.async_delete_issue(hass,DOMAIN,ISSUE_ID)
-        persistent_notification.async_dismiss(hass,NOTIFICATION_ID)
-        return True
+    # Marketplace/HACS own their own notifications. The explicitly verified
+    # manual updater, however, must produce an actionable native Repairs item.
+    # HA's global restart flag alone is not an item in the Repairs list.
+    manual=await hass.async_add_executor_job(manual_marker_version,hass)==version
+    if not manual:
+        try:
+            from homeassistant.helpers.system_state import async_set_home_assistant_restart_required
+        except ImportError:
+            pass
+        else:
+            async_set_home_assistant_restart_required(hass,DOMAIN)
+            ir.async_delete_issue(hass,DOMAIN,ISSUE_ID)
+            persistent_notification.async_dismiss(hass,NOTIFICATION_ID)
+            return True
     ir.async_create_issue(hass,DOMAIN,ISSUE_ID,is_fixable=True,is_persistent=True,
                           severity=ir.IssueSeverity.WARNING,translation_key="integration_restart_required",
                           translation_placeholders={"version":version})
@@ -82,6 +84,10 @@ async def watch_manual_update(hass):
     last=None
     while True:
         version=await hass.async_add_executor_job(manual_marker_version,hass)
+        if version and version==last and version!=ASSET_VERSION:
+            from homeassistant.helpers import issue_registry as ir
+            from .const import DOMAIN
+            if ir.async_get(hass).async_get_issue(DOMAIN,ISSUE_ID) is None:last=None
         if version and version!=last:
             try:
                 result=await (clear_restart_notice(hass) if version==ASSET_VERSION else create_restart_issue(hass,version))

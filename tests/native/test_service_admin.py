@@ -93,3 +93,62 @@ try:
         assert not a.inventory(root,cfg,ws)["connections"]["matter_hub"]["configured"]
         print("PASS: optional connections, custom username, credential binding, bounded reads, HAOS candidates, local-only removal")
 finally:server.shutdown();server.server_close()
+
+# Explicit local log source allowlist, including rotation and negative paths.
+from service_admin import log_change,log_sources,log_tail
+import re
+with tempfile.TemporaryDirectory() as work:
+    root=Path(work);backups=root/"backups";backups.mkdir()
+    log=root/"service.log";log.write_text("first\nsecret=hidden\nlast\n")
+    ident=log_change(backups,"add","","Service",str(log))["id"]
+    marker=re.compile("(?i)secret")
+    assert log_sources(backups)==[{"id":ident,"name":"Service","available":True}]
+    assert log_tail(backups,{"id":ident},lambda s:s,marker)["lines"]==["first","[REDACTED]","last"]
+    rotated=root/"service.log.1";log.rename(rotated);log.write_text("new log\n")
+    assert log_tail(backups,{"id":ident},lambda s:s,marker)["lines"]==["new log"]
+    log.unlink();log.symlink_to(rotated)
+    try:log_tail(backups,{"id":ident},lambda s:s,marker)
+    except OSError:pass
+    else:raise AssertionError("Symlink rotation accepted")
+    log.unlink();os.mkfifo(log)
+    try:log_tail(backups,{"id":ident},lambda s:s,marker)
+    except ValueError:pass
+    else:raise AssertionError("FIFO accepted")
+    log.unlink();os.link(rotated,log)
+    try:log_tail(backups,{"id":ident},lambda s:s,marker)
+    except ValueError:pass
+    else:raise AssertionError("Hardlink accepted")
+    log.unlink();log.write_text("x"*150000+"\nlast\n")
+    assert log_tail(backups,{"id":ident},lambda s:s,marker)["truncated"]
+    log_change(backups,"remove",ident,"","")
+    assert log.exists() and not log_sources(backups)
+    try:log_tail(backups,{"id":ident},lambda s:s,marker)
+    except PermissionError:pass
+    else:raise AssertionError("Revoked log accepted")
+    print("PASS: approved log rotation, redaction, bounded read, no symlinks/FIFOs/hardlinks, revocation")
+
+with tempfile.TemporaryDirectory() as work:
+    from service_admin import log_candidates,z2m_log_policy,z2m_log_set
+    root=Path(work);backups=root/"backups";backups.mkdir();config=root/"config";config.mkdir();share=root/"share";share.mkdir()
+    log=config/"home-assistant.log";log.write_text("okay\n")
+    z=config/"zigbee2mqtt"/"log"/"2027-01-01";z.mkdir(parents=True);historic=z/"log.log";historic.write_text("older\n")
+    (config/"secret.log").write_text("no");(config/"linked.log").symlink_to(log);(config/"outside").symlink_to(root);(config/"note.txt").write_text("not a log")
+    (share/"extra.log").write_text("extra\n");(config/".hidden").mkdir();(config/".hidden"/"internal.log").write_text("no")
+    files=log_candidates(backups,config,share)["files"]
+    assert {row["path"] for row in files} >= {str(log),str(historic),str(share/"extra.log")}
+    assert all(not any(x in row["path"] for x in ("secret.log","linked.log",".hidden","note.txt","outside")) for row in files)
+    assert not log_sources(backups)
+    ident=log_change(backups,"add","","Main",str(log))["id"]
+    assert all(row["path"]!=str(log) for row in log_candidates(backups,config,share)["files"])
+    log_change(backups,"disable",ident,"","")
+    assert not log_sources(backups) and log_sources(backups,admin=True)[0]["enabled"] is False
+    try:log_tail(backups,{"id":ident},lambda s:s,re.compile("secret"))
+    except PermissionError:pass
+    else:raise AssertionError("Disabled source returned log")
+    assert log_change(backups,"enable",ident,"","")["id"]==ident
+    assert log_tail(backups,{"id":ident},lambda s:s,re.compile("secret"))["lines"]==["okay"]
+    assert z2m_log_policy(backups)=={"history":True,"live":True}
+    assert z2m_log_set(backups,"live",False)=={"history":True,"live":False}
+    assert z2m_log_set(backups,"history",False)=={"history":False,"live":False}
+    assert z2m_log_set(backups,"live",True)=={"history":False,"live":True}
+    print("PASS: bounded admin log selection, no implicit approval, independent saved/live policy and disable/re-enable")
