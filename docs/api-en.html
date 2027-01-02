@@ -228,5 +228,19 @@ reasonably sized batches; approval binds the complete sequence.
 Duplicate destinations are rejected and an uncertain result stops
 further writes. A Recorder clear timeout is checked against exact
 metadata without repeating the deletion.</p>
+<h3 id="approved-logs">Approved logs</h3>
+<p>Use <code>ha_read_batch</code> with <code>type: integration</code>,
+<code>domain: external_services</code> and the read command
+<code>@log_sources</code>. <code>@log_tail</code> takes the ID of an
+approved file and optional <code>lines</code> (1–200) and
+<code>search</code>. It reads a bounded recent file window;
+<code>truncated</code> indicates additional or shortened data. Only a
+Home Assistant administrator can approve files. For
+<code>type: system_log</code>, the default returns the message and
+essential metadata without stack traces;
+<code>summary_only: false</code> returns the complete entries. Blocked
+custom sources are not listed and cannot be read using their previous
+IDs. Administrators can independently block saved and live Zigbee2MQTT
+logs.</p>
 </article></main>
 <footer>HA MCP Forge · <a href="site/compatibility-en.html">Compatibility</a> · <a href="site/changes-en.html">Release notes</a></footer></body></html>

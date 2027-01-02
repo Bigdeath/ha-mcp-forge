@@ -7,7 +7,149 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
 <body><header><a class="brand" href="index.html"><img alt="" src="custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
 <a class="language" href="docs/site/changes-en.html">English</a></header>
-<main class="layout"><nav aria-label="Dokumentation"><span class="group">Dokumentation</span><a href="index.html">Übersicht</a><a href="docs/forge-user-guide-de.html">Installation &amp; Bedienung</a><a href="docs/remote-access-de.html">Fernzugriff</a><a href="docs/clients/chatgpt.html">ChatGPT</a><a href="docs/clients/claude.html">Claude</a><a href="docs/connections-de.html">Verbindungen</a><a href="SECURITY.html">Sicherheit</a><a href="docs/api.html">Schnittstellen</a><a href="docs/host-extension.html">Optionale Funktionen</a></nav><article><h1 id="ha-mcp-forge">HA MCP Forge</h1>
+<main class="layout"><nav aria-label="Dokumentation"><span class="group">Dokumentation</span><a href="index.html">Übersicht</a><a href="docs/forge-user-guide-de.html">Installation &amp; Bedienung</a><a href="docs/remote-access-de.html">Fernzugriff</a><a href="docs/clients/chatgpt.html">ChatGPT</a><a href="docs/clients/claude.html">Claude</a><a href="docs/connections-de.html">Verbindungen</a><a href="SECURITY.html">Sicherheit</a><a href="docs/api.html">Schnittstellen</a><a href="docs/host-extension.html">Optionale Funktionen</a></nav><article><h1 id="versionsverlauf--ha-mcp-forge">Versionsverlauf – HA MCP
+Forge</h1>
+<h2 id="456">[4.5.6]</h2>
+<p><strong>Einfachere Verwaltung, bessere Übersicht und mehr
+Möglichkeiten bei Freigaben.</strong></p>
+<p>Dieses Update enthält auch die Neuerungen der Versionen 4.5.4 und
+4.5.5. Bestehende Zugänge, Einstellungen und Freigaben bleiben
+erhalten.</p>
+<h3 id="neue-funktionen">Neue Funktionen</h3>
+<ul>
+<li><strong>Mehrere Geräte für Freigaben:</strong> Wähle mehrere Geräte
+von Home-Assistant-Administratoren mit der Companion App aus. Jedes
+ausgewählte Gerät erhält die Möglichkeit, einen Auftrag freizugeben,
+abzulehnen oder die Details zu öffnen. Die erste gültige Entscheidung
+gilt für alle. Danach sendet HA MCP Forge einen Löschbefehl für genau
+diese Meldung an alle beteiligten Geräte. Je nach App und Betriebssystem
+kann die Entfernung verzögert sein.</li>
+<li><strong>Mehrere Benachrichtigungsdienste:</strong> Zusätzlich lassen
+sich mehrere vorhandene Dienste wie Gotify oder Telegram für reine
+Hinweise auswählen. Sie bieten keine direkte Freigabe. Companion-Geräte
+werden nicht doppelt in dieser Liste angezeigt.</li>
+<li><strong>Node-RED-Updates:</strong> Installierte Erweiterungen werden
+automatisch erkannt und mit ihrer Version angezeigt. Wähle pro
+Erweiterung, ob du über Updates informiert werden möchtest. Nur
+ausgewählte Pakete werden bei der öffentlichen Paketquelle geprüft;
+verfügbare Updates erscheinen in Home Assistant. Es wird nichts
+automatisch installiert.</li>
+<li><strong>Monatliche Tokenübersicht:</strong> Die Übersicht zeigt
+geschätzte Eingabe- und Ausgabetokens seit Beginn der Aufzeichnung sowie
+für den laufenden Kalendermonat. Die Monatswerte werden anhand der
+Home-Assistant-Zeitzone ermittelt. Es handelt sich um Schätzwerte des
+übertragenen Datenvolumens, nicht um die Abrechnung oder das Kontingent
+deines KI-Anbieters.</li>
+<li><strong>IP-Prüfung auf einen Blick:</strong> ChatGPT und Claude
+werden unabhängig vom ausgewählten Assistenten in der Einrichtung
+angezeigt. Die jeweiligen IP-Bereiche lassen sich aufklappen. Für
+ChatGPT wird der letzte erfolgreiche automatische Abruf angezeigt;
+Claude verwendet eine mit der Integration bereitgestellte, geprüfte
+Liste. Die Anmeldung bleibt zusätzlich erforderlich.</li>
+</ul>
+<h3 id="verbesserungen-der-bedienung">Verbesserungen der Bedienung</h3>
+<ul>
+<li><strong>Einrichtung und Clients klar getrennt:</strong> Die
+Einrichtung hilft beim Anlegen und Verbinden neuer KI-Zugänge. Alle
+bestehenden Zugänge werden unter Clients verwaltet, einschließlich
+Zugangsdaten, Schreibrechten, Sperren und kritischen Berechtigungen.
+Zugehörige Anmeldungen und zusätzliche Rechte findest du direkt beim
+jeweiligen Zugang, statt dieselbe Verbindung an mehreren Stellen suchen
+zu müssen.</li>
+<li><strong>Eigener Reiter für optionale Verbindungen:</strong> Die
+Einrichtung von Node-RED, Matter Hub und go2rtc sowie die
+Protokollfreigaben und Zigbee2MQTT-Optionen sind jetzt gesammelt in
+einem eigenen Reiter erreichbar.</li>
+<li><strong>Verbindungsarten verständlicher beschriftet:</strong> Intern
+(127.0.0.1) ist für Programme in derselben Home-Assistant-Umgebung
+vorgesehen. LAN ist für andere Geräte im Heimnetz. HTTPS bleibt die
+verschlüsselte Verbindungsart. Die Beschreibung und die Auswahl
+verwenden diese Begriffe einheitlich.</li>
+<li><strong>Bildfreigaben:</strong> Dashboards und Ansichten stehen
+oberhalb der Kamera- und Bildentitäten. Die vorhandenen Freigaben
+bleiben unverändert.</li>
+<li><strong>Aufgeräumte Einstellungen:</strong> Überflüssige Hinweise
+entfallen, Abstände und Schaltflächen sind einheitlicher ausgerichtet.
+Vorhandene und neue Zugänge sind klar voneinander getrennt. Der
+alternative Installationslink ist eindeutig mit „Über HACS installieren“
+beschriftet.</li>
+</ul>
+<h3 id="ebenfalls-enthalten-seit-453">Ebenfalls enthalten seit
+4.5.3</h3>
+<ul>
+<li>Individuelle KI-Namen im Home-Assistant-Entitätsverlauf, kompaktere
+Systemprotokolle, gezielte Freigaben für erreichbare Logdateien und
+getrennte historische und Live-Protokolle von Zigbee2MQTT.</li>
+<li>Standardmäßige Neustart-Hinweise nach einer manuellen
+Aktualisierung, verbesserte Rückmeldung beim HTTPS-Verbindungstest und
+angepasste Ladezustandsprüfung bei umfangreichen
+Dashboard-Aufnahmen.</li>
+</ul>
+<p><a
+href="docs/forge-user-guide-de.html">Schritt-für-Schritt-Anleitung</a> ·
+<a href="docs/site/changes-en.html">English release notes</a></p>
+<h2 id="455">[4.5.5]</h2>
+<h3 id="neue-funktionen-1">Neue Funktionen</h3>
+<ul>
+<li><strong>Erreichbare Protokolldateien finden:</strong> Unter den
+optionalen Verbindungen kannst du nach verfügbaren Logdateien suchen,
+sie auswählen und verständlich benennen. Eine Datei wird erst nach
+deiner ausdrücklichen Freigabe für KI-Verbindungen lesbar. Alternativ
+kannst du den Dateipfad innerhalb von Home Assistant selbst
+eingeben.</li>
+<li><strong>Protokollfreigaben einzeln steuern:</strong> Ein
+eingerichtetes Protokoll lässt sich sperren und später wieder erlauben,
+ohne Name oder Pfad neu eintragen zu müssen. Entfernen löscht nur die
+Freigabe, nicht die Protokolldatei.</li>
+<li><strong>Zigbee2MQTT:</strong> Gespeicherte Meldungen und
+Live-Meldungen über MQTT sind in einer gemeinsamen Karte
+zusammengefasst. Beide Zugriffsarten lassen sich unabhängig voneinander
+erlauben oder sperren. Die Geräte und ihre Automationen bleiben dabei
+unverändert.</li>
+</ul>
+<h3 id="verbesserungen">Verbesserungen</h3>
+<ul>
+<li>Verständliche Anleitung zum Bereitstellen externer Protokolldateien
+für Home Assistant OS und Home Assistant Container, einschließlich eines
+schreibgeschützten Beispiels.</li>
+<li>Einheitliche Formulare und Auswahlmöglichkeiten, klar getrennte
+Bereiche für bestehende und neue Protokolle.</li>
+<li>Der HTTPS-Verbindungstest zeigt neben der Meldung direkt am Button
+an, ob der Test erfolgreich war oder fehlgeschlagen ist.</li>
+<li>Der Status des externen Zugriffs ist eindeutig als aktiv oder
+gesperrt gekennzeichnet.</li>
+</ul>
+<h2 id="454">[4.5.4]</h2>
+<h3 id="neue-funktionen-2">Neue Funktionen</h3>
+<ul>
+<li><strong>Wer hat etwas geändert?</strong> Änderungen durch eine
+KI-Verbindung werden mit dem Namen des jeweiligen Zugangs im
+Home-Assistant-Verlauf zugeordnet. So kannst du bei unterstützten
+Aktionen direkt an der betroffenen Entität erkennen, welche KI
+beispielsweise ein Licht geschaltet hat. Unterschiedlich benannte
+Verbindungen bleiben unterscheidbar.</li>
+<li><strong>Individuelle Logquellen:</strong> Gib einzelne, in Home
+Assistant erreichbare Protokolldateien ausdrücklich für lesenden
+KI-Zugriff frei. Die KI kann gezielt nach Meldungen suchen, ohne
+sämtliche Protokolle lesen zu müssen. Freigaben lassen sich wieder
+entziehen.</li>
+<li><strong>Kompaktere Systemprotokolle:</strong> Systemmeldungen werden
+standardmäßig übersichtlicher und mit weniger übertragenen Daten
+zurückgegeben. Bei Bedarf kann die KI weiterhin ausführliche Details
+abrufen.</li>
+</ul>
+<h3 id="verbesserungen-und-fehlerbehebungen">Verbesserungen und
+Fehlerbehebungen</h3>
+<ul>
+<li>Nach einer manuell installierten Aktualisierung wird in Home
+Assistant wieder ein Reparaturhinweis mit der erforderlichen
+Neustartoption angezeigt. Home Assistant wird nicht ungefragt neu
+gestartet.</li>
+<li><strong>Aufnahmedienst 0.1.15:</strong> Bei aufwendigen
+Dashboard-Aufnahmen wird der Ladezustand mit angepassten Intervallen
+geprüft. Die ausgewählte Ansicht und Bildgröße bleiben unverändert; die
+bestehenden Dashboard-Einstellungen werden nicht verändert.</li>
+</ul>
 <h2 id="453">[4.5.3]</h2>
 <p><strong>Erste öffentliche Version</strong></p>
 <ul>

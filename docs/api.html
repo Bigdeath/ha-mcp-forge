@@ -270,5 +270,21 @@ Teilpakete; die lokale Freigabe bindet die vollständige Reihenfolge.
 Doppelte Ziele werden abgelehnt, bei unbestätigten Ergebnissen stoppt
 der Batch. Ein Recorder-Löschtimeout wird anhand der exakten Metadaten
 nachgeprüft; es wird kein Löschbefehl blind wiederholt.</p>
+<h3 id="freigegebene-protokolle">Freigegebene Protokolle</h3>
+<p>Mit <code>ha_read_batch</code> ist unter
+<code>type: integration</code>, <code>domain: external_services</code>
+der Lesebefehl <code>@log_sources</code> verfügbar.
+<code>@log_tail</code> erwartet die ID einer freigegebenen Datei sowie
+optional <code>lines</code> (1–200) und <code>search</code>. Es liest
+einen begrenzten aktuellen Dateiausschnitt; <code>truncated</code> weist
+auf weitere oder gekürzte Daten hin. Die Freigabe erfolgt ausschließlich
+durch einen Home-Assistant-Administrator. Bei
+<code>type: system_log</code> werden standardmäßig Meldung und
+wesentliche Metadaten ohne Stacktrace ausgegeben;
+<code>summary_only: false</code> liefert die vollständigen Einträge.
+Gesperrte eigene Quellen erscheinen nicht in der Liste und können auch
+nicht anhand ihrer früheren ID gelesen werden. Gespeicherte und
+Live-Zigbee2MQTT-Protokolle können getrennt durch den Administrator
+gesperrt werden.</p>
 </article></main>
 <footer>HA MCP Forge · <a href="installation.html">Installation</a> · <a href="betrieb.html">Verwaltung</a> · <a href="../CONTRIBUTING.html">Mitwirken</a></footer></body></html>

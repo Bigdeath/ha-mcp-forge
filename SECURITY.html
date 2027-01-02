@@ -32,10 +32,14 @@ Zugangsdaten, Anfragen oder Antworten. Nur menschliche
 HA-Administratoren können den Hinweis bestätigen. Eine Bestätigung
 ändert keine Berechtigungen.</p>
 <h2 id="zugriff-und-anmeldung">Zugriff und Anmeldung</h2>
-<p>Für Aktionen in Home Assistant verwendet HA MCP Forge einen
-automatisch angelegten lokalen Systembenutzer. Du musst dafür keinen
-separaten Benutzer anlegen. Welcher KI-Zugang einen Auftrag ausgelöst
-hat, siehst du in den Aktivitäten von HA MCP Forge.</p>
+<p>Für Änderungen in Home Assistant verwendet HA MCP Forge je
+KI-Verbindung eine eigene lokale Systemidentität mit dem gewählten
+Verbindungsnamen. Dafür ist kein persönliches Benutzerkonto
+erforderlich. Die kurzlebigen internen Zugangsdaten werden nicht an
+KI-Clients ausgegeben. Ein entfernter KI-Zugang kann nicht mehr
+schreiben; historische Einträge bleiben zuordenbar. Lesende interne
+Aufgaben verwenden weiterhin die lokale Systemidentität von HA MCP
+Forge.</p>
 <ul>
 <li>Der externe Zugang ist standardmäßig gesperrt. Aktiviere ihn nur für
 gewünschte KI-Verbindungen und verwende eine gültige HTTPS-Adresse.
@@ -236,5 +240,17 @@ eindeutige bestehende Listeneintragung beschränkt. Aktivierung erfordert
 exakte Datei- und Konfigurationsrevision, Zustimmung zu
 Drittanbietercode sowie die lokale Sicherheitsregel. Kein allgemeiner
 System-YAML-Zugriff, kein Download und kein automatischer Neustart.</p>
+<p>Für eigene Protokolldateien muss ein lokaler HA-Administrator jede
+Datei ausdrücklich freigeben. Solche Dateien sind dann für
+KI-Verbindungen mit allgemeinem Lesezugriff abrufbar. Die Freigabe
+erlaubt weder Pfadwechsel noch Schreibzugriff. Zugangsdaten sollten
+grundsätzlich nicht in Protokolldateien stehen; erkannte sensible Zeilen
+werden ausgeblendet. Die begrenzte Dateiauswahl läuft nur auf lokalen
+Administratorwunsch, zeigt ausschließlich Pfade und erteilt keine
+Freigaben. Gesperrte Quellen werden KI-Verbindungen weder aufgelistet
+noch ausgeliefert. Gespeicherte Zigbee2MQTT-Protokolle und
+Live-MQTT-Protokolle sind unabhängig sperrbar; bei deaktivierter
+Live-Quelle endet das Abonnement und der Zwischenspeicher wird
+geleert.</p>
 </article></main>
 <footer>HA MCP Forge · <a href="docs/installation.html">Installation</a> · <a href="docs/betrieb.html">Verwaltung</a> · <a href="CONTRIBUTING.html">Mitwirken</a></footer></body></html>

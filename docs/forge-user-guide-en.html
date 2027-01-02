@@ -41,12 +41,14 @@ Forge → Settings → Display. Open it again via Settings → Devices &amp;
 services → HA MCP Forge → Configure or <code>/ha-mcp-forge</code>.</li>
 </ol>
 <h2 id="2-connect-an-ai-assistant">2. Connect an AI assistant</h2>
-<p>Open <strong>HA MCP Forge → Setup → AI connections</strong> and
-create a separate connection for each assistant. Choose the connection
-type and provider. Copy the displayed MCP address and the individual
-sign-in password or key. New connections start read-only. Enable write
-access if needed. These credentials are separate from your Home
-Assistant password.</p>
+<p>Open <strong>HA MCP Forge → Setup → Set up a new AI
+connection</strong> and create a separate connection for each assistant.
+Choose the connection type and provider. Copy the displayed MCP address
+and the individual sign-in password or key. New connections start
+read-only. Enable write access if needed. When a connection controls a
+device, its chosen name appears in the Home Assistant entity activity.
+Existing activity entries are not rewritten. These credentials are
+separate from your Home Assistant password.</p>
 <p>Choose the <a href="clients/index-en.html">AI assistant guide</a> and,
 if needed, a <a href="remote-access-en.html">remote access method</a>.</p>
 <p><strong>External connection (HTTPS/OAuth):</strong></p>
@@ -62,17 +64,23 @@ shown on the sign-in page.</li>
 <li>Ask the assistant for a harmless overview or a specific entity state
 to verify the connection.</li>
 </ol>
+<p>Under <strong>Setup → AI provider IP checks</strong>, you can view
+the allowed IP ranges for ChatGPT and Claude. The ChatGPT list refreshes
+automatically. Claude uses the <a
+href="https://platform.claude.com/docs/en/api/ip-addresses">official
+connector IP ranges</a> shipped with the integration. IP checks do not
+replace sign-in.</p>
 <p>Additional OAuth clients may require adding the precise redirect URI
 supplied by that client under <strong>Clients → Advanced OAuth
 settings</strong>. Only compatible HTTPS or fixed HTTP loopback
 redirects are allowed. Removing a redirect revokes affected grants.</p>
-<p><strong>Local connection:</strong> Use authenticated loopback on the
-same Home Assistant network environment. For other devices on your
-private network, trusted HTTPS is preferred. If a local client only
-supports HTTP, explicitly enable the LAN connection with a fixed local
-address, allowed subnet and separate key. HTTP is unencrypted; never
-expose it to the Internet. On HA Container, the address must be
-available on the container network.</p>
+<p><strong>Internal connection (127.0.0.1):</strong> Use authenticated
+loopback on the same Home Assistant network environment. For other
+devices on your private network, trusted HTTPS is preferred. If a local
+client only supports HTTP, explicitly enable the LAN connection with a
+fixed local address, allowed subnet and separate key. HTTP is
+unencrypted; never expose it to the Internet. On HA Container, the
+address must be available on the container network.</p>
 <p>If the connection works, do not set it up again after every update.
 Refresh the client's tool catalog when the MCP tool definitions actually
 change. When an update actually changes the tool definitions or
@@ -131,17 +139,22 @@ requests.</td>
 </tr>
 <tr class="odd">
 <td>Settings</td>
-<td>Manage external access, permissions, display and optional
-connections.</td>
+<td>Manage external access, permissions, display.</td>
 </tr>
 <tr class="even">
+<td>Optional connections</td>
+<td>Manage connected services and log sources.</td>
+</tr>
+<tr class="odd">
 <td>Uninstall</td>
 <td>Choose which data to keep when removing the integration.</td>
 </tr>
 </tbody>
 </table>
-<p>Token estimates are based on MCP data volume, not a provider quota or
-billing statement. Actual usage depends on the AI model and
+<p>The overview shows estimated input and output tokens since recording
+began and for the current calendar month in your Home Assistant time
+zone. Token estimates are based on MCP data volume, not a provider quota
+or billing statement. Actual usage depends on the AI model and
 provider.</p>
 <h3 id="permissions">Permissions</h3>
 <p>Ordinary reads, device control and routine configuration should not
@@ -160,14 +173,16 @@ active. Set allow, confirm or block independently for:</p>
 need fresh review. All seven critical groups require confirmation by
 default on new installations; existing settings are preserved during
 upgrades.</p>
-<p>Under <strong>Setup → AI connections</strong>, manage access
-permissions. Under <strong>Clients</strong>, select read-only or read
-and write and confirm the change. Save the display name and optional
-exact-entity restrictions separately. Revoked clients must sign in
-again. Changing an individual sign-in password revokes only the affected
-connection. Global OAuth controls apply to all OAuth connections.
-External access can be locked without disabling local administration or
-Home Assistant.</p>
+<p>Under <strong>Clients → AI connections</strong>, rename or block
+existing connections, manage their write permissions, retrieve
+credentials and restrict critical actions. The stricter shared or
+connection-specific rule applies. Under <strong>Sign-ins and additional
+permissions</strong>, you can see associated OAuth sign-ins and restrict
+access to specific entities. Confirm changes. Revoked clients must sign
+in again. Changing an individual sign-in password revokes only the
+affected connection. Global OAuth controls apply to all OAuth
+connections. External access can be locked without disabling local
+administration or Home Assistant.</p>
 <p><strong>Restart after an update:</strong> this separate setting
 allows only a proven required HA restart after an authorized update of
 an existing integration. It does not authorize new installations or host
@@ -192,25 +207,36 @@ pending requests. Search and filter the history by outcome, client and
 time range; expand entries for full details. Knowledge defaults to open,
 active entries. Pending critical approvals appear as Home Assistant
 repair dialogs. In <strong>Notifications</strong>, turn Home Assistant
-hints on or off, select an active administrator Home Assistant app phone
-for direct approvals, and optionally select another configured
-notification service such as Gotify for informational alerts. Only that
-device receives Approve, Decline and Details actions. Each decision
-applies to the exact pending request. The HA web notification drawer
-itself does not support direct action buttons. No automatic
-notifications to other devices.</p>
+hints on or off, select multiple active administrators’ Home Assistant
+app devices for direct approvals and multiple configured notification
+services such as Gotify for informational alerts. Only selected app
+devices receive Approve, Decline and Details actions. The first valid
+decision applies to all devices. Notifications are cleared through the
+app on all involved devices; actual removal depends on <a
+href="https://companion.home-assistant.io/docs/notifications/notifications-basic/#clearing">app
+and platform limitations</a>. Other notification services receive
+informational alerts only. The HA web notification drawer itself does
+not support direct action buttons. No automatic notifications to other
+devices.</p>
 <h2 id="4-optional-connections">4. Optional connections</h2>
 <ul>
 <li><p><strong>Node-RED:</strong> Test the existing service and provide
 its username/password or API token if required. Read and write
 capability depends on its configured permissions.</p></li>
 <li><p><strong>Zigbee2MQTT:</strong> Read recent messages through the
-existing MQTT connection. Under <strong>Settings → Optional
-connections</strong>, adjust the base topic (normally
-<code>zigbee2mqtt</code>). Up to 500 messages remain in memory for up to
-one hour. For older messages, use one of the <a
+existing MQTT connection. Under <strong>Optional connections</strong>,
+adjust the base topic (normally <code>zigbee2mqtt</code>). Up to 500
+messages remain in memory for up to one hour. For older messages, use
+one of the <a
 href="host-extension-en.html#troubleshooting-with-logs">supported log
 sources</a>.</p></li>
+<li><p><strong>Custom logs:</strong> Open <strong>Optional connections →
+Approved logs → Add a log</strong>, find accessible files, select one
+and confirm access. Alternatively enter its full path inside Home
+Assistant. AI connections can read only allowed sources. Blocking keeps
+settings, removing deletes only the approval. <a
+href="host-extension-en.html#custom-logs">Make files
+accessible</a>.</p></li>
 <li><p><strong>Node-RED logs:</strong> Inspect errors and messages from
 a reachable app or an explicitly provided log file. <a
 href="host-extension-en.html#node-red">Set up log access</a>.
@@ -218,10 +244,13 @@ href="host-extension-en.html#node-red">Set up log access</a>.
 Bluetooth scanners, Home Assistant Link and Assist runs. MQTT payloads,
 voice transcripts and account data are excluded. See the <a
 href="api-en.html">interface reference</a>.</p></li>
-<li><p><strong>Node-RED package updates:</strong> Under Optional
-connections, select installed packages for which you want update
-notices. Available updates appear in Home Assistant's normal update
-list. Install updates consciously, not automatically.</p></li>
+<li><p><strong>Node-RED package updates:</strong> Open package updates
+under <strong>Optional connections → Node-RED</strong>. Installed
+extensions are detected automatically. Select <strong>Notify</strong> or
+<strong>Do not notify</strong> for each extension. Only selected package
+names are checked against the public npm registry. Available updates
+appear in Home Assistant's normal update list. Install updates
+consciously, not automatically.</p></li>
 <li><p><strong>Matter Hub:</strong> Configure a reachable service with
 suitable credentials. HA MCP Forge reads bridges, compatibility
 warnings, diagnostics, mappings and logs and proposes corrections. It

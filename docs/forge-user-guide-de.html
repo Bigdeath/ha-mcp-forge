@@ -46,11 +46,14 @@ Einstellungen → Anzeige ausblenden. Der direkte Weg bleibt Einstellungen
 </ol>
 <h2 id="2-einen-ki-assistenten-verbinden">2. Einen KI-Assistenten
 verbinden</h2>
-<p>Öffne <strong>HA MCP Forge → Einrichtung → KI-Zugänge</strong>. Lege
-für jeden Assistenten einen eigenen Zugang an. Wähle eine Verbindungsart
-und bei OAuth den Anbieter. Kopiere die angezeigte MCP-Adresse und das
-individuelle Anmeldepasswort bzw. den Schlüssel. Neue Zugänge dürfen
-zunächst nur lesen. Du kannst Schreibzugriff bei Bedarf erlauben.</p>
+<p>Öffne <strong>HA MCP Forge → Einrichtung → Neuen KI-Zugang
+einrichten</strong>. Lege für jeden Assistenten einen eigenen Zugang an.
+Wähle eine Verbindungsart und bei OAuth den Anbieter. Kopiere die
+angezeigte MCP-Adresse und das individuelle Anmeldepasswort bzw. den
+Schlüssel. Neue Zugänge dürfen zunächst nur lesen. Du kannst
+Schreibzugriff bei Bedarf erlauben. Wenn ein Zugang ein Gerät schaltet,
+erscheint sein gewählter Name im Home-Assistant-Entitätsverlauf. Bereits
+vorhandene Verlaufseinträge werden nicht nachträglich umgeschrieben.</p>
 <p>Wähle die <a href="clients/index.html">KI-Anleitung</a> und bei Bedarf
 den passenden <a href="remote-access-de.html">Fernzugriff</a>.</p>
 <p><strong>Externe Verbindung (HTTPS/OAuth):</strong></p>
@@ -68,19 +71,27 @@ den Client in der angezeigten Anmeldeseite.</li>
 <li>Bitte die KI anschließend um eine harmlose Übersicht oder einen
 konkreten Entitätszustand.</li>
 </ol>
+<p>Unter <strong>Einrichtung → IP-Prüfung der KI-Anbieter</strong>
+siehst du die zugelassenen IP-Bereiche für ChatGPT und Claude. Die
+ChatGPT-Liste wird automatisch aktualisiert. Claude verwendet die mit
+der Integration bereitgestellten <a
+href="https://platform.claude.com/docs/en/api/ip-addresses">offiziellen
+Connector-IP-Bereiche</a>. Die IP-Prüfung ersetzt die Anmeldung
+nicht.</p>
 <p>Bei einem weiteren OAuth-Client kann unter <strong>Clients →
 Erweiterte OAuth-Einstellungen</strong> die exakte, vom Client
 angegebene Rückrufadresse hinzugefügt werden. Nur kompatible HTTPS- oder
 feste HTTP-Loopback-Rückrufadressen werden zugelassen. Entfernen einer
 Rückrufadresse widerruft die betroffenen Zugänge.</p>
-<p><strong>Lokale Verbindung:</strong> Nutze den authentifizierten
-Loopback-Zugang innerhalb derselben Home-Assistant-Netzwerkumgebung. Für
-andere Geräte im eigenen Netz ist vertrautes HTTPS zu bevorzugen. Falls
-dein lokaler Client ausschließlich HTTP unterstützen kann, lässt sich
-die explizite LAN-Verbindung mit genau festgelegter lokaler Adresse,
-Subnetz und separatem Schlüssel aktivieren. HTTP ist unverschlüsselt;
-niemals ins Internet freigeben. Bei HA Container muss die gewählte
-Adresse tatsächlich im Container-Netz verfügbar sein.</p>
+<p><strong>Interne Verbindung (127.0.0.1):</strong> Nutze den
+authentifizierten Loopback-Zugang innerhalb derselben
+Home-Assistant-Netzwerkumgebung. Für andere Geräte im eigenen Netz ist
+vertrautes HTTPS zu bevorzugen. Falls dein lokaler Client ausschließlich
+HTTP unterstützen kann, lässt sich die explizite LAN-Verbindung mit
+genau festgelegter lokaler Adresse, Subnetz und separatem Schlüssel
+aktivieren. HTTP ist unverschlüsselt; niemals ins Internet freigeben.
+Bei HA Container muss die gewählte Adresse tatsächlich im Container-Netz
+verfügbar sein.</p>
 <p>Wenn die Verbindung bereits funktioniert, richte sie nicht bei jedem
 Update erneut ein. Aktualisiere das Funktionsverzeichnis eines Clients
 bei tatsächlichen MCP-Änderungen. Bei einer tatsächlichen Änderung der
@@ -139,18 +150,24 @@ bearbeiten und archivieren.</td>
 </tr>
 <tr class="odd">
 <td>Einstellungen</td>
-<td>Externen Zugang, Berechtigungen, Anzeige und optionale Verbindungen
-verwalten.</td>
+<td>Externen Zugang, Berechtigungen, Anzeige verwalten.</td>
 </tr>
 <tr class="even">
+<td>Optionale Verbindungen</td>
+<td>Verbundene Dienste und Protokollquellen verwalten.</td>
+</tr>
+<tr class="odd">
 <td>Deinstallation</td>
 <td>Datenaufbewahrung und Entfernen der Integration.</td>
 </tr>
 </tbody>
 </table>
-<p>Die Token-Schätzung basiert auf dem über MCP übertragenen
-Datenvolumen und ist kein Anbieter-Kontingent und keine Abrechnung. Die
-tatsächliche Nutzung hängt vom KI-Modell und Anbieter ab.</p>
+<p>Die Übersicht zeigt geschätzte Eingabe- und Ausgabetokens seit Beginn
+der Aufzeichnung sowie für den laufenden Kalendermonat in deiner
+Home-Assistant-Zeitzone. Die Token-Schätzung basiert auf dem über MCP
+übertragenen Datenvolumen und ist kein Anbieter-Kontingent und keine
+Abrechnung. Die tatsächliche Nutzung hängt vom KI-Modell und Anbieter
+ab.</p>
 <h3 id="berechtigungen">Berechtigungen</h3>
 <p>Normale Lesezugriffe, Gerätebedienung und gewöhnliche
 Konfigurationsarbeiten sollen nicht ständig eine zusätzliche HA MCP
@@ -172,14 +189,14 @@ oder geänderter Inhalt verlangt eine neue Prüfung. Alle sieben
 kritischen Gruppen verlangen bei einer neuen Installation standardmäßig
 eine Bestätigung; vorhandene Einstellungen bleiben bei Updates
 erhalten.</p>
-<p>Unter <strong>Einrichtung → KI-Zugänge</strong> kannst du einzelne
-Verbindungen sperren, ihre Schreibrechte ändern und kritische Aktionen
-zusätzlich einschränken. Es gilt immer die strengere Regel aus den
-gemeinsamen Einstellungen und dem jeweiligen Zugang. OAuth-Clients
-können unter <strong>Clients</strong> direkt auf Lesen oder Lesen und
-Schreiben umgestellt werden. Bestätige die gewählte Änderung. Der Name
-und die optional ausgewählten Entitäten werden separat gespeichert. Ein
-widerrufener Zugang verlangt eine neue Anmeldung. Bei einer
+<p>Unter <strong>Clients → KI-Zugänge</strong> kannst du bestehende
+Verbindungen umbenennen, sperren, ihre Schreibrechte ändern,
+Zugangsdaten abrufen und kritische Aktionen zusätzlich einschränken. Es
+gilt die strengere Regel aus den gemeinsamen Einstellungen und dem
+jeweiligen Zugang. Unter <strong>Anmeldungen und zusätzliche
+Rechte</strong> findest du die zugehörigen OAuth-Anmeldungen und weitere
+Einschränkungen auf einzelne Entitäten. Bestätige die gewählte Änderung.
+Ein widerrufener Zugang verlangt eine neue Anmeldung. Bei einer
 Passwortrotation wird nur der ausgewählte Zugang erneuert, mit den
 globalen OAuth-Schaltflächen dagegen alle OAuth-Zugänge. Der externe
 Zugang lässt sich sperren, ohne die lokale Verwaltung oder Home
@@ -214,14 +231,18 @@ kannst du nach Ergebnis, Client oder Zeitraum filtern, suchen und
 Details einzeln öffnen. Im Reiter Wissen werden zunächst offene, aktive
 Einträge angezeigt. Bei ausstehenden kritischen Freigaben erscheint ein
 HA-Reparaturdialog. Im Reiter <strong>Benachrichtigungen</strong> kannst
-du Hinweise in Home Assistant ein- oder ausschalten, ein aktives
-Administrator-Handy der Home Assistant App für direkte Freigaben
-auswählen und zusätzlich einen vorhandenen Benachrichtigungsdienst wie
-Gotify für reine Hinweise auswählen. Nur dieses erhält Freigeben,
-Ablehnen und Details; die Freigabe gilt ausschließlich für den konkreten
-noch offenen Auftrag. Die HA-Web-Benachrichtigungsleiste selbst bietet
-keine direkten Aktionsbuttons. Keine automatische Benachrichtigung
-anderer Geräte.</p>
+du Hinweise in Home Assistant ein- oder ausschalten, mehrere Geräte
+aktiver Administratoren mit der Home Assistant App für direkte Freigaben
+und mehrere vorhandene Benachrichtigungsdienste wie Gotify für reine
+Hinweise auswählen. Nur die ausgewählten App-Geräte erhalten Freigeben,
+Ablehnen und Details. Die erste gültige Entscheidung gilt für alle
+Geräte. Die Meldungen werden über die App auf allen beteiligten Geräten
+entfernt; die tatsächliche Entfernung hängt von der <a
+href="https://companion.home-assistant.io/docs/notifications/notifications-basic/#clearing">App
+und Plattform</a> ab. Andere Benachrichtigungsdienste erhalten nur
+Hinweise. Die HA-Web-Benachrichtigungsleiste selbst bietet keine
+direkten Aktionsbuttons. Keine automatische Benachrichtigung anderer
+Geräte.</p>
 <h2 id="4-optionale-verbindungen">4. Optionale Verbindungen</h2>
 <ul>
 <li><p><strong>Node-RED:</strong> Verbindung zum vorhandenen Dienst
@@ -229,13 +250,20 @@ testen; falls nötig dessen Benutzername/Passwort oder API-Token
 eingeben. Lesen und Schreiben hängen von den vorhandenen Rechten
 ab.</p></li>
 <li><p><strong>Zigbee2MQTT:</strong> Aktuelle Meldungen über die
-vorhandene MQTT-Verbindung lesen. Unter <strong>Einstellungen →
-Optionale Verbindungen</strong> kannst du das Basis-Topic anpassen
-(Standard: <code>zigbee2mqtt</code>). Die letzten höchstens 500
-Meldungen bleiben maximal eine Stunde im Speicher. Für ältere Meldungen
-nutze eine der <a
+vorhandene MQTT-Verbindung lesen. Unter <strong>Optionale
+Verbindungen</strong> kannst du das Basis-Topic anpassen (Standard:
+<code>zigbee2mqtt</code>). Die letzten höchstens 500 Meldungen bleiben
+maximal eine Stunde im Speicher. Für ältere Meldungen nutze eine der <a
 href="host-extension.html#protokolle-zur-fehlersuche">unterstützten
 Protokollquellen</a>.</p></li>
+<li><p><strong>Eigene Protokolle:</strong> Unter <strong>Optionale
+Verbindungen → Freigegebene Protokolle → Protokoll hinzufügen</strong>
+nach erreichbaren Dateien suchen, eine auswählen und die Freigabe
+bestätigen. Alternativ einen vollständigen Dateipfad innerhalb von Home
+Assistant eingeben. Die KI kann nur erlaubte Quellen lesen. Sperren
+behält die Einstellungen, Entfernen löscht nur die Freigabe. <a
+href="host-extension.html#eigene-protokolle">Dateien erreichbar
+machen</a>.</p></li>
 <li><p><strong>Node-RED-Protokolle:</strong> Fehler und Meldungen aus
 einer erreichbaren App oder einer ausdrücklich bereitgestellten
 Protokolldatei prüfen. <a
@@ -245,11 +273,14 @@ Assistant Link und Assist-Ausführungen lassen sich gezielt prüfen. Es
 werden weder MQTT-Nachrichteninhalte noch Sprachtranskripte oder
 Kontodaten ausgegeben. Details findest du in der <a
 href="api.html">Schnittstellenreferenz</a>.</p></li>
-<li><p><strong>Node-RED-Paketupdates:</strong> Wähle unter Optionale
-Verbindungen die installierten Pakete aus, für die du Updates sehen
-möchtest. Verfügbare Updates erscheinen in der normalen
-Home-Assistant-Updateübersicht. Installiere sie bewusst, nicht
-automatisch.</p></li>
+<li><p><strong>Node-RED-Paketupdates:</strong> Öffne unter
+<strong>Optionale Verbindungen → Node-RED</strong> die Paketupdates.
+Installierte Erweiterungen werden automatisch angezeigt. Wähle je
+Erweiterung <strong>Informieren</strong> oder <strong>Nicht
+informieren</strong>. Nur ausgewählte Paketnamen werden bei der
+öffentlichen npm-Paketquelle geprüft. Verfügbare Updates erscheinen in
+der normalen Home-Assistant-Updateübersicht. Installiere sie bewusst,
+nicht automatisch.</p></li>
 <li><p><strong>Matter Hub:</strong> Verbindung mit passenden
 Zugangsdaten einrichten. HA MCP Forge liest Brücken,
 Kompatibilitätswarnungen, Diagnosen, Zuordnungen und Logs und schlägt

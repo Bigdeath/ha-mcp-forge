@@ -24,9 +24,12 @@ activity statistics store only bounded, allowlisted structured command
 selectors and targets, never free text, credentials or response content.
 Only human HA administrators can retrieve details.</p>
 <h2 id="access-and-authentication">Access and authentication</h2>
-<p>HA MCP Forge uses its own automatically created local system user for
-actions in Home Assistant. You do not need to create a separate user. HA
-MCP Forge activity shows which AI connection initiated the request.</p>
+<p>For changes in Home Assistant, HA MCP Forge uses a separate local
+system identity for each AI connection with its chosen connection name.
+No personal user account is required. Short-lived internal credentials
+are never disclosed to AI clients. A removed connection can no longer
+write; historical entries remain attributable. Internal read tasks still
+use the local HA MCP Forge system identity.</p>
 <ul>
 <li>External access is locked by default. Enable it deliberately and use
 trusted HTTPS. Unencrypted LAN access is restricted to explicitly
@@ -193,5 +196,14 @@ installed local JavaScript file in the same directory and a single
 existing list entry. Activation requires an exact file and configuration
 revision, third-party code consent and the local security policy. No
 generic system YAML access, downloads or automatic restart.</p>
+<p>A local HA administrator must explicitly approve each custom log
+file. Approved files are available to AI connections with general read
+access. Approval does not allow path substitution or writes. Credentials
+should never be stored in log files; detected sensitive lines are
+withheld. The bounded file chooser runs only at a local administrator’s
+request, returns paths only and grants no access. Blocked sources are
+neither listed nor returned to AI connections. Saved Zigbee2MQTT logs
+and live MQTT logs can be blocked independently; disabling live logs
+unsubscribes and clears the memory buffer.</p>
 </article></main>
 <footer>HA MCP Forge · <a href="site/compatibility-en.html">Compatibility</a> · <a href="site/changes-en.html">Release notes</a></footer></body></html>

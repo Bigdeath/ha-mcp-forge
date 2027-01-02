@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"></head>
 <body><header><a class="brand" href="README.en.html"><img alt="" src="../custom_components/ha_mcp_forge/brand/icon@2x.png">HA MCP Forge</a>
 <a class="language" href="../index.html">Deutsch</a></header>
-<main class="layout"><nav aria-label="Documentation"><span class="group">Documentation</span><a href="README.en.html" aria-current="page">Home</a><a href="forge-user-guide-en.html">Setup &amp; usage</a><a href="remote-access-en.html">Remote access</a><a href="clients/chatgpt-en.html">ChatGPT</a><a href="clients/claude-en.html">Claude</a><a href="connections-en.html">Connections</a><a href="security-en.html">Security</a><a href="api-en.html">Interface reference</a><a href="host-extension-en.html">Optional features</a></nav><article><section class="forge-hero"><div><p class="eyebrow">HA MCP Forge · 4.5.3</p>
+<main class="layout"><nav aria-label="Documentation"><span class="group">Documentation</span><a href="README.en.html" aria-current="page">Home</a><a href="forge-user-guide-en.html">Setup &amp; usage</a><a href="remote-access-en.html">Remote access</a><a href="clients/chatgpt-en.html">ChatGPT</a><a href="clients/claude-en.html">Claude</a><a href="connections-en.html">Connections</a><a href="security-en.html">Security</a><a href="api-en.html">Interface reference</a><a href="host-extension-en.html">Optional features</a></nav><article><section class="forge-hero"><div><p class="eyebrow">HA MCP Forge · 4.5.6</p>
 <h1>Manage Home Assistant with AI</h1>
 <p>Use saved knowledge, investigate connected services and choose what each AI connection can read or change.</p>
 <div class="cta"><a class="official-badge" href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration" target="_blank" rel="noopener noreferrer"><img src="brand/marketplace_repository.svg" alt="Install HA MCP Forge in Home Assistant" width="285"></a><a href="forge-user-guide-en.html">Get started</a><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Bigdeath&amp;repository=ha-mcp-forge&amp;category=integration">Use HACS</a></div>
@@ -23,14 +23,17 @@ decided to share it publicly in a new, clean repository, keeping the
 existing version number without carrying over the old development
 history.</p>
 <p>— Bigdeath</p>
+<p><img src="brand/forge-development-releases.png" width="240" alt="145 releases in the development repository on 2 January 2027, current version 4.5.6"><br>
+<sub>145 releases in the development repository · 2 January
+2027</sub></p>
 </div>
 <h2 id="why-ha-mcp-forge">Why HA MCP Forge?</h2>
 <p>For anyone who wants to use AI to manage and improve their smart home
 over time, not just control their devices.</p>
 <table class="forge-benefits"><tbody>
 <tr><td width="50%" valign="top"><strong>🧠 Knowledge that stays</strong><br>Save decisions, resolved problems and outstanding tasks directly in Home Assistant. Other connected AI assistants can retrieve that knowledge, too.</td><td width="50%" valign="top"><strong>🛡️ Control each AI connection</strong><br>Separate credentials and access rights for each AI connection. Disable one connection or approve critical changes in Home Assistant or its app.</td></tr>
-<tr><td width="50%" valign="top"><strong>⚡ Fewer unnecessary tokens</strong><br>For instance, find all devices with less than 20% battery. Filters and grouped queries return targeted results instead of complete data lists.</td><td width="50%" valign="top"><strong>🔍 Troubleshoot beyond Home Assistant</strong><br>Investigate Node-RED flows, available Zigbee2MQTT logs, Matter Hub mappings and go2rtc still images using optional connections.</td></tr>
-<tr><td width="50%" valign="top"><strong>📊 Keep track of activity and usage</strong><br>See which AI connection triggered requests and changes. Track response times and estimated token usage.</td><td width="50%" valign="top"><strong>👁️ Selective image access</strong><br>Approve individual cameras, dashboards or views. With the optional capture service, your AI can see the actual rendered dashboard.</td></tr>
+<tr><td width="50%" valign="top"><strong>⚡ Fewer unnecessary tokens</strong><br>For instance, find all devices with less than 20% battery. Filters and grouped queries return targeted results instead of complete data lists.</td><td width="50%" valign="top"><strong>🔍 Troubleshoot beyond Home Assistant</strong><br>Investigate Node-RED flows, Zigbee2MQTT logs, Matter Hub mappings and go2rtc still images. Approve individual custom log files as well.</td></tr>
+<tr><td width="50%" valign="top"><strong>📊 Keep track of activity and usage</strong><br>See which AI connection triggered requests and changes, including in the entity activity. Track response times and estimated token usage.</td><td width="50%" valign="top"><strong>👁️ Selective image access</strong><br>Approve individual cameras, dashboards or views. With the optional capture service, your AI can see the actual rendered dashboard.</td></tr>
 </tbody></table>
 
 <p class="forge-instance"><strong>More than one smart home?</strong> A unique server ID adds protection against accidentally directing requests to the wrong Home Assistant installation.</p><section class="forge-grid" aria-label="Connections"><a href="clients/chatgpt-en.html"><strong>ChatGPT</strong><span>HTTPS · OAuth</span><small>Step-by-step setup</small></a><a href="clients/claude-en.html"><strong>Claude</strong><span>HTTPS · OAuth</span><small>Independent connection</small></a><a href="connections-en.html"><strong>Local AI</strong><span>LAN · HTTPS</span><small>Connect in your own network</small></a></section>
@@ -55,7 +58,7 @@ connections.</p>
 <tr><th scope="row">Protection against mixing up HA instances</th><td>—</td><td><strong>Unique server ID on each request</strong></td></tr>
 </tbody></table>
 
-<p>As of 1 January 2027: Home Assistant 2026.12 and HA MCP Forge 4.5.3.
+<p>As of 2 January 2027: Home Assistant 2026.12 and HA MCP Forge 4.5.6.
 ✅ = available; — = not documented as a dedicated feature. Optional
 features require their respective setup.</p>
 <p>Sources: <a
@@ -203,10 +206,10 @@ to set up access for your assistant.</li>
 <p><a href="forge-user-guide-en.html">Full setup guide</a> · <a
 href="site/compatibility-en.html">Compatibility</a></p>
 <h2 id="connect-your-ai">Connect your AI</h2>
-<p>Open <strong>HA MCP Forge → Setup → AI connections</strong> and
-create a separate connection for each assistant. HA MCP Forge shows the
-address and sign-in password or access key. This is <strong>not</strong>
-your Home Assistant account password.</p>
+<p>Open <strong>HA MCP Forge → Setup → Set up a new AI
+connection</strong> and create a separate connection for each assistant.
+HA MCP Forge shows the address and sign-in password or access key. This
+is <strong>not</strong> your Home Assistant account password.</p>
 <table>
 <thead>
 <tr class="header">
